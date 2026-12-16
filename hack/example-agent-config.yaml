@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+ca: {{this}}/testassets/ca.crt
+cert: {{this}}/testassets/client.crt
+key: {{this}}/testassets/client.key

@@ -1,0 +1,11 @@
+# Trivy ignore rules for findings that are accepted by design.
+# Usage: trivy config --ignorefile .trivyignore.yaml .
+misconfigurations:
+  - id: KSV-0121
+    paths:
+      - "myri-agent-host-daemonset.yml"
+    statement: >-
+      This DaemonSet installs the registry CA certificate into the node trust
+      store and adds the registry entry to the node's /etc/hosts, so it must
+      mount host paths. The host root is mounted only to chroot into it and
+      run the node's own update-ca-certificates. Containers are not privileged.

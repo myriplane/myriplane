@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "buf/validate/validate.proto";
+
+// MemberState represents the lifecycle state of a federation member
+enum MemberState {
+    MEMBER_STATE_UNKNOWN = 0;
+    MEMBER_STATE_JOINING = 1;
+    MEMBER_STATE_ACTIVE = 2;
+    MEMBER_STATE_LEAVING = 3;
+    MEMBER_STATE_FAILED = 4;
+    MEMBER_STATE_REMOVED = 5;
+}
+
+// FederationMember represents a single myriplane instance in the federation
+message FederationMember {
+    string apiver = 1;
+    string uuid = 2;
+    string name = 3
+        [
+            (buf.validate.field).string.min_len = 1,
+            (buf.validate.field).string.max_len = 63,
+            (buf.validate.field).string.pattern = "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        ];
+    string region = 4;
+
+    // Endpoints for this member (same HTTPS server serves all)
+    repeated string grpc_endpoints = 5;
+    repeated string gossip_endpoints = 6;
+
+    // State tracking
+    MemberState state = 7;
+    int64 last_heartbeat_ns = 8;
+    int64 joined_at_ns = 9;
+    int64 updated_at_ns = 10;
+
+    // Raft participation
+    uint64 raft_term = 11;
+    bool is_raft_voter = 12;
+
+    // Capacity hints (for routing/load balancing)
+    int32 cluster_count = 14;
+    int32 tenant_count = 15;
+
+    // mTLS certificate fingerprint for verification
+    string cert_fingerprint = 16;
+}
+
+// FederationConfig holds federation-wide configuration managed by Raft consensus
+message FederationConfig {
+    string apiver = 1;
+    string federation_id = 2;
+    string federation_name = 3;
+
+    // Replication settings
+    int32 max_gossip_peers = 5;              // Default: 3
+    int64 gossip_interval_ms = 6;            // Default: 1000
+    int64 anti_entropy_interval_ms = 7;      // Default: 3600000 (1 hour)
+
+    // Tombstone retention
+    int64 tombstone_retention_hours = 10;    // Default: 168 (7 days)
+
+    // Epoch tracking (incremented on membership changes)
+    uint64 epoch = 11;
+
+    int64 created_at_ns = 12;
+    int64 updated_at_ns = 13;
+}

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etcd-test-deployment
+  labels:
+    app: etcd-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: etcd-test
+  template:
+    metadata:
+      labels:
+        app: etcd-test
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: etcd-test-container
+        image: your-docker-image:latest
+        ports:
+        - containerPort: 8443
+        env:
+        - name: ETCD_ENDPOINT
+          value: "your-etcd-endpoint:2379"
+        - name: USE_TLS
+          value: "true"
+        volumeMounts:
+        - name: server-certs
+          mountPath: /etc/server-certs
+          readOnly: true
+        - name: etcd-client-certs
+          mountPath: /etc/etcd
+          readOnly: true
+        args:
+        - --tls
+        - --endpoint=$(ETCD_ENDPOINT)
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsUser: 1000
+          runAsGroup: 3000
+          runAsNonRoot: true
+      volumes:
+      - name: server-certs
+        secret:
+          secretName: etcd-certs
+      - name: etcd-client-certs
+        secret:
+          secretName: etcd-client-certs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: etcd-test-service
+  labels:
+    app: etcd-test
+spec:
+  ports:
+  - port: 8443
+    targetPort: 8443
+  selector:
+    app: etcd-test
+  type: LoadBalancer

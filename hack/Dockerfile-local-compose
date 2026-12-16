@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+FROM golang:1.23.5
+LABEL org.opencontainers.image.source=https://github.com/myriplane/myriplane
+LABEL org.opencontainers.image.description="Myriplane: A control plane for control planes"
+LABEL org.opencontainers.image.licenses=Apache-2.0
+ARG MYRI_DEV_ETC_DIR
+RUN apt-get update && apt-get install -y protobuf-compiler make && mkdir -p /work/app
+# install the mkcert tool locally in the container to generate a cert for the app
+RUN cd /work && git clone https://github.com/FiloSottile/mkcert && cd mkcert && \
+    go build -ldflags "-X main.Version=$(git describe --tags)"
+# install all the prereqs needed for protobuf / protobuf-gen-go / grpc-gateway
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.28 && \
+    go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2 && \
+    go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.21.0 && \
+    go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.21.0
+ADD . /work/app
+# this makes loginmyriplane+3-key.pem and loginmyriplane+3.pem in /work/mkcert
+# given that this Dockerfile is ran by the run-etcd-dev-ssl-peer-dex-myriplane.sh script
+# this means the generated PEMs will be using the mkcert local CA that was on the local system which ran
+# created the image from this Dockerfile
+# This means the local host's myrictl should work without --unsafe
+RUN mkdir -p /root/.local/share/mkcert && chmod 700 /root/.local/share/mkcert && \
+    cp /work/app/${MYRI_DEV_ETC_DIR}/rootCA.pem /root/.local/share/mkcert && \
+    cp /work/app/${MYRI_DEV_ETC_DIR}/rootCA-key.pem /root/.local/share/mkcert
+#    cd /work/mkcert && \
+#    ./mkcert loginmyriplane loginmyriplane.local dex 127.0.0.1
+ENV CGO_ENABLED=0
+RUN cd /work/app && make local
+# the /etc/myriplane will using a local folder (myri-dev-etc) mounted as a volume
+RUN mkdir -p /etc/myriplane/etcd
+#RUN cd /app && go build -o app .
+WORKDIR /work/app
+# by default the container just runs myriplane
+ENTRYPOINT [ "/work/app/myriplane" ]

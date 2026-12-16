@@ -1,0 +1,14 @@
+myrictl->myriplane: POST /api/auth/oidc
+myriplane->myrictl: Provides Unique URL for user
+Note over myrictl, myriplane, webserver_myriplane: User takes their browser to the URL
+Note over webserver_myriplane: User chooses provider
+webserver_myriplane->auth_provider: Redirects to auth_provider login
+Note over auth_provider: User logs in with supported OIDC provider
+auth_provider->webserver_myriplane: OIDC /callback
+auth_provider->webserver_myriplane: User Redirected to myriplane
+Note over webserver_myriplane: myriplane web server\n shows code to user
+myriplane->myrictl: (Optional) Polls until code returns
+Note over myrictl: User inputs unique \ncode to myrictl \n(could be via auto polling also)
+myrictl->myriplane: POST /api/auth/code
+myriplane->myrictl: JWT stored in myrictl.yaml
+Note over myrictl, myriplane: Provides JWT for a Tenant\nstores in myrictl.yaml\ngenerates kubeconfig\nfor all virtual clusters

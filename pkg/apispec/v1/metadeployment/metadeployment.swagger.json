@@ -1,0 +1,726 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/metadeployment/metadeployment.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MetaDeploymentService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/meta": {
+      "patch": {
+        "summary": "Used to create or update a MetaDeployment.",
+        "operationId": "MetaDeploymentService_PatchMetaDeployment",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/metadeploymentPatchMDResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/metadeploymentPatchMDRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MetaDeploymentService"
+        ]
+      }
+    },
+    "/api/v1/meta/delete": {
+      "post": {
+        "summary": "here: post: \"/api/v1/meta/delete\"",
+        "operationId": "MetaDeploymentService_DeleteMetaDeployment",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/metadeploymentPatchMDResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/metadeploymentPatchMDRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MetaDeploymentService"
+        ]
+      }
+    },
+    "/api/v1/meta/list": {
+      "post": {
+        "summary": "here: post: \"/api/v1/meta/list\"",
+        "operationId": "MetaDeploymentService_ListMetaDeployments",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/metadeploymentListMDResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/metadeploymentListMDRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MetaDeploymentService"
+        ]
+      }
+    },
+    "/api/v1/meta/pods": {
+      "post": {
+        "operationId": "MetaDeploymentService_GetPods",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/metadeploymentGetPodsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/metadeploymentGetPodsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MetaDeploymentService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "apiobjectsClusterId": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "title": "an ID message to handle referencing VC or clusters\nby either unique name or UUID"
+    },
+    "apiobjectsClusterMDSpec": {
+      "type": "object",
+      "properties": {
+        "deployOn": {
+          "type": "string",
+          "title": "a string which support certain values: 'all', 'any'"
+        },
+        "clusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterId"
+          },
+          "title": "sepcific called out cluster names"
+        },
+        "clustersExclude": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterId"
+          },
+          "title": "do NOT deploy on clusters with these names"
+        }
+      },
+      "title": "Cluster MetaDeployment Spec"
+    },
+    "apiobjectsK8sCondition": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "lastTransitionTime": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "apiobjectsK8sDeployment": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "the name of the deployment"
+        },
+        "deploymentTxt": {
+          "type": "string",
+          "title": "the deployment as YAML - may be a multi-part YAML document"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "the latest version of the deployment\nas stored in the database"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "the timestamp of the deployment"
+        },
+        "clusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterId"
+          }
+        },
+        "virtualClusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsVCId"
+          },
+          "title": "// will allow for per cluster variation (not supported yet)\nstring cluster = 5;\n// will allow for per virtual cluster variation (not supported yet)\nstring virtual_cluster = 6;"
+        },
+        "status": {
+          "type": "string",
+          "title": "the status of the deployment: 'deployed', 'failed', 'pending'"
+        },
+        "deployedVersion": {
+          "type": "string",
+          "format": "int64",
+          "title": "the latest version which is currently deployed"
+        },
+        "lastCheck": {
+          "type": "string",
+          "format": "int64",
+          "title": "last check time"
+        },
+        "tracking": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "this is a map (really a set) of the objects which are associated TrackedK8SObj objects.\nthe map key is the global index name to a TrackedK8SObj object (which can be looked up directly in the db)\nand is created with EncodeTrackK8sGlobalIndexName"
+        }
+      }
+    },
+    "apiobjectsMetaDeployment": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "deployment version increments every time the deployment is updated"
+        },
+        "name": {
+          "type": "string",
+          "title": "just a name - if the deployment is reapplied on the same name, the uuid stays the same but\nthe deployment version increments"
+        },
+        "clusters": {
+          "$ref": "#/definitions/apiobjectsClusterMDSpec"
+        },
+        "virtualClusters": {
+          "$ref": "#/definitions/apiobjectsVCMDSpec"
+        },
+        "deployments": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsK8sDeployment"
+          },
+          "title": "the deployment as YAML\nthe keys is the name of the k8s deployment"
+        },
+        "description": {
+          "type": "string",
+          "title": "an optional description of the deployment"
+        },
+        "failures": {
+          "type": "string",
+          "format": "int64"
+        },
+        "lastFailure": {
+          "type": "string",
+          "format": "int64"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "apiobjectsPodDetails": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "seen": {
+          "type": "string",
+          "format": "int64",
+          "title": "nanoseconds since epoch of last update"
+        },
+        "nodeName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "title": "\"Ready\" \"NotReady\""
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "apiobjectsTrackedK8sObj": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "internal UUID of the TrackedK8sObj"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "deployment version increments every time the deployment is updated"
+        },
+        "name": {
+          "type": "string",
+          "title": "K8s fields follow\n'name' of object in K8s"
+        },
+        "namespace": {
+          "type": "string",
+          "title": "'namespace' of object in K8s"
+        },
+        "uid": {
+          "type": "string",
+          "title": "'uid' of object in K8s (if known)"
+        },
+        "kind": {
+          "type": "string",
+          "title": "'kind' of object in K8s: deployment, service, etc.\nkind corresponds to K8s GroupVersionKind"
+        },
+        "group": {
+          "type": "string",
+          "title": "group corresponds to K8s GroupVersionKind"
+        },
+        "k8sversion": {
+          "type": "string",
+          "title": "k8sversion corresponds to K8s GroupVersionKind"
+        },
+        "status": {
+          "$ref": "#/definitions/apiobjectsTrackedStatus"
+        },
+        "previousStatus": {
+          "$ref": "#/definitions/apiobjectsTrackedStatus"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "string apiVersion = 5;\nthe holding cluster of this object"
+        },
+        "vcName": {
+          "type": "string",
+          "title": "the holding virtual cluster of this object (or empty if not in a VC)"
+        },
+        "deploymentStatus": {
+          "type": "string",
+          "title": "status is a string representing the deloyment status\nfrom myriplane's perspective\nPENDING, OK, FAILED, DELETING, DELETED, CANCELLED"
+        },
+        "podDetail": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsPodDetails"
+          },
+          "title": "only applies to controller objects that may have created pods"
+        }
+      }
+    },
+    "apiobjectsTrackedStatus": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": "string"
+        },
+        "seen": {
+          "type": "string",
+          "format": "int64",
+          "title": "nanoseconds since epoch of last update"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsK8sCondition"
+          }
+        },
+        "replicas": {
+          "type": "string",
+          "format": "int64",
+          "title": "when status is for replica set"
+        },
+        "readyReplicas": {
+          "type": "string",
+          "format": "int64",
+          "title": "when status is for replica set"
+        }
+      }
+    },
+    "apiobjectsVCId": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "inClusterNamespace": {
+          "type": "string"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "the cluster ID this virtual cluster belongs to"
+        },
+        "clusterName": {
+          "type": "string"
+        }
+      }
+    },
+    "apiobjectsVCMDSpec": {
+      "type": "object",
+      "properties": {
+        "perCluster": {
+          "type": "string",
+          "title": "a string which support certain values: '1', 'all'"
+        },
+        "vcs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterId"
+          },
+          "title": "specific called out VC names"
+        },
+        "vcsExclude": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterId"
+          },
+          "title": "exclided VC names"
+        }
+      },
+      "title": "Virtual Cluster MetaDeployment Spec"
+    },
+    "metadeploymentGetPodsRequest": {
+      "type": "object",
+      "properties": {
+        "tenantFilter": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/metadeploymentTenantFilter"
+          }
+        },
+        "metaDeploymentFilter": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1metadeploymentMetaDeploymentFilter"
+          }
+        }
+      }
+    },
+    "metadeploymentGetPodsResponse": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "reqId": {
+          "type": "string"
+        }
+      }
+    },
+    "metadeploymentListMDRequest": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "$ref": "#/definitions/v1apiobjectsMetaDeploymentFilter",
+          "title": "optional - if not provided, all meta deployments will be returned"
+        },
+        "wide": {
+          "type": "boolean",
+          "title": "if true return extending information on the meta deployments\nincluding tenant information, virtual cluster information, and k8s specific deplyment information"
+        }
+      }
+    },
+    "metadeploymentListMDResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "metaDeployments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsMetaDeployment"
+          }
+        },
+        "k8sObjects": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsTrackedK8sObj"
+          },
+          "title": "if wide output is requested, this will also send back\na map of all associated TrackedK8SObjs - so that each MetaDeployment\ncan also reference the actual deployed K8s objects that are part of it.\nThis map is TrackeK8sObj global index name to a TrackedK8SObj"
+        },
+        "nonFatalErrors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "if errors occur during lookuo of k8sobjects or other auxiliary data, this will be populated\nwith these errors but will not cause the API call itself to return an error"
+        }
+      }
+    },
+    "metadeploymentPatchMDRequest": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "string"
+        },
+        "metaDeployment": {
+          "$ref": "#/definitions/apiobjectsMetaDeployment"
+        },
+        "tenantName": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "delete": {
+          "type": "boolean",
+          "title": "if a delete instead of a patch is to be done"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "the debug level for the request. If greater than 0 extra info will be printed to the transcript"
+        }
+      }
+    },
+    "metadeploymentPatchMDResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "reqId": {
+          "type": "string",
+          "title": "the deferred request ID for the patch - using this someone can query the status of the import"
+        }
+      }
+    },
+    "metadeploymentTenantFilter": {
+      "type": "object",
+      "properties": {
+        "byName": {
+          "type": "string"
+        },
+        "byId": {
+          "type": "string"
+        },
+        "byRegexName": {
+          "type": "string"
+        },
+        "byRegexId": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1apiobjectsMetaDeploymentFilter": {
+      "type": "object",
+      "properties": {
+        "byClusterName": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "by one or more cluster names"
+        },
+        "byTenantName": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "by one or more tenant names"
+        },
+        "byVCName": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "by one or more virtual cluster names"
+        },
+        "byDeploymentName": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "by the name of the deployment"
+        },
+        "byDeploymentId": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "by deployment ID"
+        }
+      }
+    },
+    "v1metadeploymentMetaDeploymentFilter": {
+      "type": "object",
+      "properties": {
+        "byName": {
+          "type": "string"
+        },
+        "byId": {
+          "type": "string"
+        },
+        "byRegexName": {
+          "type": "string"
+        },
+        "byRegexId": {
+          "type": "string"
+        },
+        "byClusterName": {
+          "type": "string"
+        },
+        "byRegexClusterName": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

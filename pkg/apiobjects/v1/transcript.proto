@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "google/protobuf/timestamp.proto";
+
+// (Optional) If you are generating Go code, specify the go_package option
+// for your target import path. Adjust accordingly:
+// option go_package = "github.com/yourorg/yourrepo/transcript";
+
+message Transcript {
+  repeated Entry entries = 1;
+}
+
+message Entry {
+  google.protobuf.Timestamp time = 1;
+  string message = 2;
+  bool is_error = 3;
+  int32 debug_level = 4;
+}

@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+import "pkg/apiobjects/v1/vc.proto";
+import "buf/validate/validate.proto";
+
+message Tenant {
+    string apiver = 1;
+    string uuid = 2;
+    string name = 4
+        [
+            (buf.validate.field).string.min_len = 1, 
+            (buf.validate.field).string.max_len = 7,
+            (buf.validate.field).string.pattern = "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        ];
+    string description = 5;
+    int64 created = 6;
+    int64 updated = 7;
+    // the virtual clusters which this tenant has access to
+    // the map index is the virtual cluster "GlobalName"
+    map<string, VCId> virtual_clusters = 8 [json_name= "virtualClusters"];
+}

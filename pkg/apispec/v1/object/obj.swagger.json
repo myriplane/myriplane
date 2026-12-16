@@ -1,0 +1,177 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/object/obj.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ObjectService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/object": {
+      "post": {
+        "summary": "allows retrieval of multiple objects using a query or mutiple ids",
+        "operationId": "ObjectService_GetObjWithOpts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/objectGetObjectsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "objtype",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "objids",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ObjectService"
+        ]
+      }
+    },
+    "/v1/object/{objtype}/{objid}": {
+      "get": {
+        "summary": "for very simple retrieval of a single object",
+        "operationId": "ObjectService_GetObj",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/objectGetObjResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "objtype",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "objid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ObjectService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "objectGetObjResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "title": "this is the raw bytes of the object - but it encoded \"google.golang.org/protobuf/types/known/anypb\" / google.protobuf.Any"
+        },
+        "empty": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "objectGetObjectsResponse": {
+      "type": "object",
+      "properties": {
+        "multi": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/objectrespTuple"
+          },
+          "title": "google.protobuf.Any data = 1;"
+        }
+      }
+    },
+    "objectrespTuple": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "format": "byte"
+        },
+        "empty": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

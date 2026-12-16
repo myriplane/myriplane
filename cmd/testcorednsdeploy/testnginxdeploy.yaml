@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    creationTimestamp: null
+    labels:
+        app: test
+    name: test
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: test
+    strategy: {}
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                app: test
+        spec:
+            securityContext:
+                seccompProfile: { type: RuntimeDefault }
+            containers:
+                - image: nginx
+                  name: nginx
+                  resources: {}
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                  volumeMounts:
+                      - { name: nginx-cache, mountPath: /var/cache/nginx }
+                      - { name: nginx-run, mountPath: /var/run }
+            volumes:
+                - { name: nginx-cache, emptyDir: {} }
+                - { name: nginx-run, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+    creationTimestamp: null
+    labels:
+        app: test
+    name: test
+spec:
+    ports:
+        - port: 80
+          protocol: TCP
+          targetPort: 80
+    selector:
+        app: test
+status:
+    loadBalancer: {}

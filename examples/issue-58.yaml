@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+# new-syntax-test-md.yaml
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+    tenantName: testtenant3
+    name: app-a-md
+spec:
+    name: app-a
+    deploy:
+        - name: app-a-comp-1
+          virtualCluster:
+          - name: vc-b
+            clusterName: cluster2
+          k8s:
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              creationTimestamp: null
+              labels:
+                app:  app-a-comp-1
+              name:  app-a-comp-1
+              namespace: default
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app:  app-a-comp-1
+              strategy: {}
+              template:
+                metadata:
+                  creationTimestamp: null
+                  labels:
+                    app:  app-a-comp-1
+                spec:
+                  containers:
+                  - image: nginx:latest
+                    imagePullPolicy: IfNotPresent
+                    name:  app-a-comp-1
+                    ports:
+                    - containerPort: 8080
+                      name: http
+                      protocol: TCP
+        - name: app-a-comp-2
+          virtualCluster:
+          - name: vc-b
+            clusterName: cluster3
+          k8s:
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              creationTimestamp: null
+              labels:
+                app:  app-a-comp-2
+              name:  app-a-comp-2
+              namespace: default
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app:  app-a-comp-2
+              strategy: {}
+              template:
+                metadata:
+                  creationTimestamp: null
+                  labels:
+                    app:  app-a-comp-2
+                spec:
+                  containers:
+                  - image: nginx:latest
+                    imagePullPolicy: IfNotPresent
+                    name:  app-a-comp-2
+                    ports:
+                    - containerPort: 8080
+                      name: http
+                      protocol: TCP
+        - name: app-a-comp-3
+          virtualCluster:
+          - name: vc-b
+            clusterName: cluster4
+          k8s:
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              creationTimestamp: null
+              labels:
+                app:  app-a-comp-3
+              name:  app-a-comp-3
+              namespace: default
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app:  app-a-comp-3
+              strategy: {}
+              template:
+                metadata:
+                  creationTimestamp: null
+                  labels:
+                    app:  app-a-comp-3
+                spec:
+                  containers:
+                  - image: nginx:latest
+                    imagePullPolicy: IfNotPresent
+                    name:  app-a-comp-3
+                    ports:
+                    - containerPort: 8080
+                      name: http
+                      protocol: TCP

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+  tenantName: testtenant3a
+  name: t-1-md
+spec:
+  name: t-1-md
+  deploy:
+    - name: c-1
+      virtualCluster:
+      - name: vc-b-3a
+        clusterName: cluster2
+      k8s: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: nginx-deployment
+          labels:
+            app: nginx
+          namespace: default
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              app: nginx
+          strategy: {}
+          template:
+            metadata:
+              labels:
+                app: nginx
+            spec:
+              containers:
+              - image: nginx
+                name: nginx
+              restartPolicy: Always
+              dnsPolicy: "ClusterFirst"

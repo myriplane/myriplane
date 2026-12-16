@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+redirect_uri: http://loginmyriplane:5555/callback
+issuer_url:  http://dex:5556
+root_user_hash: $argon2id$v=19$m=16384,t=12,p=4$eBzUDfbsb7hmKRx7l01HOw$Q8MMFojtZxUy7WlnEj/TTUKaNRETPW+8Ls3watqwFG31ETu3aZmlf5Jrw/ebtws4
+#listen: :8080
+listen: "[::]:443"
+tls_cert: "{{this}}/myri-dev-etc/loginmyriplane+3.pem"
+tls_key: "{{this}}/myri-dev-etc/loginmyriplane+3-key.pem"
+issuer_root_ca:
+log_level: debug
+client_id: myriplane-dex
+client_secret: YOUR_CLIENT_SECRET_HERE  # Replace with actual client secret
+myri_id: YOUR_MYRI_ID_HERE  # Replace with actual myri ID
+ipv6_enabled: true
+prefer_ipv6: true
+ipv6_redirect_uri: http://[::1]:5555/callback
+ipv6_issuer_url: http://[::1]:5556/dex
+etcd:
+  endpoints:
+    - https://etcd0v6:2379
+    - https://etcd1v6:2379
+    - https://etcd2v6:2379
+  prefer_ipv6: true
+  tls_cert: "{{this}}/etcd-dev-etc-6/client.crt"
+  tls_key: "{{this}}/etcd-dev-etc-6/client.key"
+  tls_ca: "{{this}}/etcd-dev-etc-6/ca.crt"
+  namespace: myriplane/
+grpc:
+  internal_ca: "{{this}}/internal-ca.crt"
+  internal_ca_key: "{{this}}/internal-ca.key"

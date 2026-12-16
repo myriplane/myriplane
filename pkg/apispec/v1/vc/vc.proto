@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.cluster;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/vc";
+// this is k8s member cluster <---> myriplane communications
+//
+import "pkg/apiobjects/v1/vc.proto";
+import "pkg/apiobjects/v1/trackedk8sobj.proto";
+import "google/api/annotations.proto";
+import "myriplane/auth/permission.proto";
+
+service VirtualClusterService {
+    rpc CreateVirtualCluster(CreateVirtualClusterRequest) returns (CreateVirtualClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/create"
+            body: "*"
+        };
+    }
+    // // delete a specific virtual cluster by ID
+    // rpc DeleteSingleVirtualCluster(DeleteVirtualClusterRequest) returns (DeleteVirtualClusterResponse) {
+    //     option (google.api.http) = {
+    //         delete: "/api/v1/virtualclusters/{cluster_id}"
+    //     };
+    // }
+    // delete one or more virtual clusters by ID and other optional parameters
+    rpc DeleteVirtualClusters(DeleteVirtualClusterRequest) returns (DeleteVirtualClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/delete"
+            body: "*"
+        };
+    }
+    rpc GetVirtualClusterStats(GetVirtualClusterRequest) returns (GetVirtualClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/stats"
+            body: "*"
+        };
+    }
+    // send a k8s control plane request directly to a virtual cluster
+    rpc VirtualClusterAPIRequest(SendAPIRequestRequest) returns (SendAPIRequestResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/api"
+            body: "*"
+        };
+    }
+    rpc VirtualClusterUpdates(stream VirtualClusterUpdateRequest) returns (stream VirtualClusterUpdateResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/updates"
+            body: "*"
+        };
+    }
+
+    // Modify Virtual Cluster Network Policy by forwarding task to myriagent
+    rpc UpdateVirtualClusterNetworkPolicy(UpdateVCNPRequest) returns (UpdateVCNPResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/virtualclusters/modify-vcnp"
+            body: "*"
+        };
+        option (myriplane.auth.permission) = {
+            or: [
+                { needs:
+                    ["tenant.{tenant_id}.vc.{vc_id}.network_policy.write",
+                    "tenant.{tenant_id}.vc.{vc_id}.network_policy.read"]
+                },
+                {
+                    needs: ["tenant.{tenant_id}.network_policy.write",
+                            "tenant.{tenant_id}.network_policy.read"]
+                }
+            ]
+        };
+    }
+
+}
+
+message SendAPIRequestRequest {
+    string cluster_id = 1;
+    string request = 2; // JSON or YAML configuration for the request
+}
+
+message SendAPIRequestResponse {
+    string status = 1;
+}
+
+message VirtualClusterUpdateRequest {
+    string cluster_id = 1;
+    string update_type = 2; // e.g. "node_added", "node_removed", "network_layer_added", "network_layer_removed"
+    string update_data = 3; // JSON or other format for the update data
+}
+
+message VirtualClusterUpdateResponse {
+    string status = 1;
+}
+
+// Modify VCNP request/response
+message UpdateVCNPRequest {
+    //string vc_id = 1;        // [Deprecated],Use VcIds
+    string new_policy = 2;   // YAML of CCNP/VCNP
+    string vc_name =3;
+    string vc_namespace=4;
+    bool restrict_tenant_traffic = 5; // if true, add ingress label to restrict tenant traffic
+    string tenant_name = 6;  // optional: tenant name. If provided, server discovers vc_ids for all VCs in tenant. Mutually exclusive with tenant_uuid
+    // New: allow passing multiple VC IDs in one call. If set, server will process all.
+    repeated string vc_ids = 7;
+    string tenant_uuid = 8;  // optional: tenant UUID. If provided, server discovers vc_ids for all VCs in tenant. Mutually exclusive with tenant_name
+}
+
+message UpdateVCNPResponse {
+    string status = 1;       // queued|error
+    string task_id = 2;      // control stream task id
+    string error = 3;        // optional error info
+    // New: when multiple VCs are processed, returns one status tuple per VC
+    repeated RequestStatusTuple results = 4;
+}
+
+// Request and response messages for VirtualClusterService
+message CreateVirtualClusterRequest {
+    string name = 1;
+    string config = 2; // JSON or YAML configuration for the virtual cluster
+}
+
+message CreateVirtualClusterResponse {
+    string cluster_id = 1;
+    string status = 2;
+}
+
+message DeleteVirtualClusterRequest {
+    // a list of virtual cluster IDs to delete
+    // the caller should remember the order as the response back will have the
+    // deferred API requests in the same order as the input VC IDs
+    // all deletions return deferred API requests, b/c the deletion of a VC
+    // is a cascading operation that requires the deletion of all of its
+    // components and may take time to complete
+    repeated myriplane.v1.apiobjects.VCId vc = 1;
+    // delete no matter what
+    bool force = 2;
+}
+
+message DeleteVirtualClusterResponse {
+    // returns a list of tuples of deferred request API UUIDs and their status
+    // the order of the list is the same as the order of the input VC IDs
+    repeated RequestStatusTuple status = 1;
+}
+
+message GetVirtualClusterRequest {
+    repeated string cluster_id = 1;
+    // wide is more output / more detail
+    bool wide = 2;
+}
+
+message GetVirtualClusterResponse {
+    repeated VCInfo vc = 1;
+}
+
+message VCInfo {
+    string cluster_id = 1;
+    string vc_id = 2;
+    string vc_name = 3;
+    string status = 4;
+    string metrics = 5;
+    optional myriplane.v1.apiobjects.VC vc = 6;
+    map <string,myriplane.v1.apiobjects.TrackedK8sObj> trackedobjs = 7;
+    // holding cluster name... this is not guaranteed to be unique and could be empty
+    string cluster_name = 8;
+}
+
+message RequestStatusTuple {
+    string reqId = 1;
+    string status = 2;
+}

@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+hooks:
+    - name:  deploy-myriagent
+      k8s_action:
+          doc: |
+              ---
+              # 1. Namespace (create if it doesn't exist)
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: {{ myriagent_namespace }}
+                labels:
+                  app: myriagent
+                  managed-by: myriplane
+              ---
+              # 2. Image Pull Secret
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: {{ myriagent_image_pull_secret }}
+                namespace: {{ myriagent_namespace }}
+              type: kubernetes.io/dockerconfigjson
+              data:
+                .dockerconfigjson: {{ myriagent_docker_config_json }}
+              ---
+              # 3. Service Account
+              apiVersion: v1
+              kind: ServiceAccount
+              metadata:
+                name: myriagent-sa
+                namespace: {{ myriagent_namespace }}
+                labels:
+                  app: myriagent
+                  managed-by: myriplane
+                  myriagent-id: "{{ myriagent_id }}"
+              ---
+              # 4. ClusterRole (for managing tenant resources)
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: myriagent-cluster-role
+                labels:
+                  app: myriagent
+                  managed-by: myriplane
+                  myriagent-id: "{{ myriagent_id }}"
+              rules:
+              # Core API resources - REQUIRED
+              - apiGroups: [""]
+                resources: ["namespaces"]
+                verbs: ["get", "list"]
+              - apiGroups: [""]
+                resources: ["pods"]
+                verbs: ["list"]
+
+              # Apps API resources - REQUIRED  
+              - apiGroups: ["apps"]
+                resources: ["statefulsets"]
+                verbs: ["get"]
+
+              # VirtualCluster CRDs - REQUIRED
+              - apiGroups: ["tenancy.x-k8s.io"]
+                resources: ["virtualclusters"]
+                verbs: ["get", "list", "watch"]
+
+              # Cilium Network Policies - REQUIRED
+              - apiGroups: ["cilium.io"]
+                resources: ["ciliumclusterwidenetworkpolicies"]
+                verbs: ["get", "list", "create", "delete", "update"]
+
+              # Discovery API access - REQUIRED
+              - nonResourceURLs: ["/api", "/api/*", "/apis", "/apis/*", "/version"]
+                verbs: ["get"]
+              ---
+              # 5. ClusterRoleBinding
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRoleBinding
+              metadata:
+                name: myriagent-cluster-role-binding
+                labels:
+                  app: myriagent
+                  managed-by: myriplane
+                  myriagent-id: "{{ myriagent_id }}"
+              roleRef:
+                apiGroup: rbac.authorization.k8s.io
+                kind: ClusterRole
+                name: myriagent-cluster-role
+              subjects:
+              - kind: ServiceAccount
+                name: myriagent-sa
+                namespace: {{ myriagent_namespace }}
+              # 6. ConfigMap for MyriAgent configuration
+              {{ myriagent_config_map }}
+              ---
+              # 7. MyriAgent Deployment
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: myriagent
+                namespace: {{ myriagent_namespace }}
+                labels:
+                  app: myriagent
+                  managed-by: myriplane
+                  myriagent-id: "{{ myriagent_id }}"
+              spec:
+                replicas: 1
+                selector:
+                  matchLabels:
+                    app: myriagent
+                    myriagent-id: "{{ myriagent_id }}"
+                template:
+                  metadata:
+                    labels:
+                      app: myriagent
+                      myriagent-id: "{{ myriagent_id }}"
+                  spec:
+                    serviceAccountName: myriagent-sa
+                    imagePullSecrets:
+                    - name: {{ myriagent_image_pull_secret }}
+                    containers:
+                    - name: myriagent
+                      image: {{ myriagent_full_image }}
+                      imagePullPolicy: {{ myriagent_image_pull_policy }}
+                      ports:
+                      - containerPort: 8080
+                        name: http
+                      - containerPort: 50051
+                        name: grpc
+                      envFrom:
+                      - configMapRef:
+                          name: myriagent-{{ myriagent_id }}
+                      resources:
+                        requests:
+                          memory: "64Mi"
+                          cpu: "250m"
+                        limits:
+                          memory: "128Mi"
+                          cpu: "500m"

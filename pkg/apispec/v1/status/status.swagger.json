@@ -1,0 +1,359 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/status/status.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "StatusService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/status/apireq": {
+      "post": {
+        "summary": "retruns the status of an API request",
+        "operationId": "StatusService_GetAPIReqStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/statusGetAPIReqStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/statusGetAPIReqStatusRequest"
+            }
+          }
+        ],
+        "tags": [
+          "StatusService"
+        ]
+      }
+    },
+    "/api/v1/status/apireqtest": {
+      "post": {
+        "summary": "this is developments test API only.\nit is for testing the deferred API request handling",
+        "operationId": "StatusService_DoAPIReqTest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/statusDoAPIReqTestResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/statusDoAPIReqTestRequest"
+            }
+          }
+        ],
+        "tags": [
+          "StatusService"
+        ]
+      }
+    },
+    "/api/v1/status/auth": {
+      "post": {
+        "operationId": "StatusService_GetStatusWithAuth",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/statusGetStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/statusGetStatusRequest"
+            }
+          }
+        ],
+        "tags": [
+          "StatusService"
+        ]
+      }
+    },
+    "/api/v1/status/ok": {
+      "post": {
+        "operationId": "StatusService_GetStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/statusGetStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/statusGetStatusRequest"
+            }
+          }
+        ],
+        "tags": [
+          "StatusService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "apiobjectsApiReqStatus": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string"
+        },
+        "tokenid": {
+          "type": "string",
+          "title": "identifier of the caller who made the requenst"
+        },
+        "submitted": {
+          "type": "string",
+          "format": "int64",
+          "title": "the time the request was created"
+        },
+        "completed": {
+          "type": "string",
+          "format": "int64",
+          "title": "the time the request was completed"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int64",
+          "title": "the last time the caller asked for status\nint64 last_checked = 4;\nPENDING, SUCCESS, FAILURE"
+        },
+        "errorInfo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "any error info"
+        },
+        "data": {
+          "type": "string",
+          "title": "response data if any (as string)"
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "if true then a process is updating the API queue object."
+        },
+        "transcript": {
+          "$ref": "#/definitions/apiobjectsTranscript"
+        },
+        "dataObj": {
+          "$ref": "#/definitions/protobufAny",
+          "title": "if the data field is a protobuf message - this will be the data object"
+        }
+      }
+    },
+    "apiobjectsEntry": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string"
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "apiobjectsTranscript": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsEntry"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com. As of May 2023, there are no widely used type server\nimplementations and no plans to implement one.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n    // or ...\n    if (any.isSameTypeAs(Foo.getDefaultInstance())) {\n      foo = any.unpack(Foo.getDefaultInstance());\n    }\n\n Example 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\n Example 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\nJSON\n====\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "statusDoAPIReqTestRequest": {
+      "type": "object",
+      "properties": {
+        "timeoutForTest": {
+          "type": "string",
+          "format": "int64",
+          "title": "a timeout in milliseconds for when the APU should be 'completed'"
+        },
+        "someValue": {
+          "type": "string",
+          "title": "a dummy value to return- the API will just return it back. used to test the deferred API request handling"
+        }
+      }
+    },
+    "statusDoAPIReqTestResponse": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "a deferred API request uuid - used to lookup the status"
+        }
+      }
+    },
+    "statusGetAPIReqStatusRequest": {
+      "type": "object",
+      "properties": {
+        "uuids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "noTranscript": {
+          "type": "boolean"
+        }
+      }
+    },
+    "statusGetAPIReqStatusResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/statusStatusResponseTuple"
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "statusGetStatusRequest": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "onetimetoken": {
+          "type": "string"
+        }
+      }
+    },
+    "statusGetStatusResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "title": "status string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "string"
+        },
+        "whoami": {
+          "type": "string"
+        }
+      }
+    },
+    "statusStatusResponseTuple": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/apiobjectsApiReqStatus"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "apiError": {
+          "type": "string",
+          "description": "uint32 status = 2;\n repeated string error = 3;\n int64 submitted = 4;\n int64 completed = 5;\n string data = 6;\n optional myriplane.v1.apiobjects.Transcript transcript = 10;",
+          "title": "if an error occurred - this will be the error message when trying to get the status of the API request"
+        }
+      }
+    }
+  }
+}

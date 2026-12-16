@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+    name: add-registry-host
+    namespace: kube-system
+spec:
+    selector: { matchLabels: { app: add-registry-host } }
+    template:
+        metadata: { labels: { app: add-registry-host } }
+        spec:
+            tolerations: [{ operator: "Exists" }]
+            securityContext:
+                seccompProfile: { type: RuntimeDefault }
+            initContainers:
+                # Install CA certificate on the host node
+                - name: install-ca-cert
+                  image: ubuntu:22.04
+                  # Runs as root to write host trust-store directories and uses
+                  # chroot (CAP_SYS_CHROOT) to run the host's update-ca-certificates.
+                  securityContext:
+                      runAsUser: 0
+                      privileged: false
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                          add: [CHOWN, DAC_OVERRIDE, FOWNER, SYS_CHROOT]
+                  command:
+                      - sh
+                      - -c
+                      - |
+                          set -eu
+                          echo "Installing mkcert CA certificate on host..."
+
+                          # Install CA to system trust store
+                          CA_CERT_FILE="/host-usr-local-share-ca-certificates/myrireg-ca.crt"
+                          echo "${CA_CERT:?}" > "$CA_CERT_FILE"
+                          chmod 644 "$CA_CERT_FILE"
+
+                          # Update system CA trust (using chroot to run on host)
+                          chroot /host /usr/sbin/update-ca-certificates
+
+                          # Install CA for Docker/containerd
+                          DOCKER_CERT_DIR="/host-etc-docker-certs/${REG_NAME:?}"
+                          mkdir -p "$DOCKER_CERT_DIR"
+                          echo "${CA_CERT}" > "$DOCKER_CERT_DIR/ca.crt"
+                          chmod 644 "$DOCKER_CERT_DIR/ca.crt"
+
+                          # Also for containerd if using ctr
+                          CONTAINERD_CERT_DIR="/host-etc-containerd-certs/${REG_NAME}"
+                          mkdir -p "$CONTAINERD_CERT_DIR"
+                          echo "${CA_CERT}" > "$CONTAINERD_CERT_DIR/ca.crt"
+                          chmod 644 "$CONTAINERD_CERT_DIR/ca.crt"
+
+                          echo "CA certificate installation complete"
+                  env:
+                      - name: REG_NAME
+                        value: "myrireg.local"
+                      - name: CA_CERT
+                        # Get this by running: cat $(mkcert -CAROOT)/rootCA.pem
+                        value: |
+                            -----BEGIN CERTIFICATE-----
+                            MIIEZjCCAs6gAwIBAgIRAPugcZcmWrm5O6HXKsep+ZQwDQYJKoZIhvcNAQELBQAw
+                            SzEeMBwGA1UEChMVbWtjZXJ0IGRldmVsb3BtZW50IENBMRAwDgYDVQQLDAdlZEBl
+                            Y2hvMRcwFQYDVQQDDA5ta2NlcnQgZWRAZWNobzAeFw0yNDExMjMyMTIxMjlaFw0z
+                            NDExMjMyMTIxMjlaMEsxHjAcBgNVBAoTFW1rY2VydCBkZXZlbG9wbWVudCBDQTEQ
+                            MA4GA1UECwwHZWRAZWNobzEXMBUGA1UEAwwObWtjZXJ0IGVkQGVjaG8wggGiMA0G
+                            CSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQD6st25KU0+wJUtJSEkAag9CIK/iA2X
+                            1ESYSmGHSoC5TS1YdgQe65bzilXCOpQeQzUZuF+bcjUYK+ufi99vgFy+v9U7rCvb
+                            FkDhr2G5e82XkkomTe5xEQCweoicwQ7BlVCfK2YvHN4+k3lAWPG6lBWSlSB7smz8
+                            f3X2Pwfm8rgxy4Pk7grJ2qwWxfOGvr9CPEGd+qm6A6zFStzyVgu1q/LMMvxHewrv
+                            M8qD2aIMD34iK2LP7X5JT/Km2zo4ps0Bh4konZy4syr96PEYNq/DO/sJD5m84cM3
+                            AZSB4PJB8n8LAVjfvBLzclGvJIv/lmUVmo2fRK1UBgST3n9Zbcr0L+6eo3GAUKla
+                            o/OnxKHZK3YAno0BIpnjiQ44ZEQ8zx9GMsfgFpR/H/8AGXuqGi08uMXTSMJ4VRPJ
+                            QbRwy4wlCyZJlwQBxR2BTEYsDgUN/SAOML6ui4Y3nLTwo9gn7aA14dIdPW8+Yfwh
+                            8VGaDGY5je4s7bnYuzYk1YU1y5T8TFYRvBsCAwEAAaNFMEMwDgYDVR0PAQH/BAQD
+                            AgIEMBIGA1UdEwEB/wQIMAYBAf8CAQAwHQYDVR0OBBYEFM63QLhMokTXLsZrbS0U
+                            hv1m/zQJMA0GCSqGSIb3DQEBCwUAA4IBgQDqIB3SeXevQUcM2GhImYsfVRCGJ2wE
+                            sV6BrZjEgH5Hh4c7EzYieY0iQcQe+X+l7dRVFLtkoYUxoxIemSYchHUoY7O4Tr07
+                            1P0fT1uKnzKIDmSVz8DE3Czen2/RyG6ubiUZ4lzQtiuojdiUZQppOTfcJ3iTeCmj
+                            3v2KHiy4st8k2U/3BeNQ4vHhnob71g99qZIiCIkD5xR1W2bDIKDl1s89lKxOyti2
+                            8mus0bo8Io9uaABul9x25yiYZ6iEfh0NYZkqxSCxQWGIVPXYLU+Kyq8Zm6yuDjXf
+                            q83rCRSV+tROjTRqDkhuPv57n4d0nZgN/qhRr1L4YjUSvG/+lygYwquOo4AOwE7H
+                            9eCyTcCSKWa4AQqP+3UOwYHChuHqq8JvswnxKrYbDir57Ww/6+wU/zuk7PttTdKQ
+                            BSIxnm3O5Z06nqmT1HtS4m4aR2o2iHBvJPyecaxK0lyRmOocI7KGM8vMb8M9QCTH
+                            dZ3L4WjKcy76uOPlx4GLe5P7XCMg9NEVw8c=
+                            -----END CERTIFICATE-----
+                  volumeMounts:
+                      - { name: host-root, mountPath: /host }
+                      - {
+                            name: host-usr-local-share-ca-certificates,
+                            mountPath: /host-usr-local-share-ca-certificates,
+                        }
+                      - {
+                            name: host-etc-docker-certs,
+                            mountPath: /host-etc-docker-certs,
+                        }
+                      - {
+                            name: host-etc-containerd-certs,
+                            mountPath: /host-etc-containerd-certs,
+                        }
+            containers:
+                - name: patch-hosts
+                  image: busybox:1.36
+                  # Runs as root only to edit the host's /etc/hosts.
+                  securityContext:
+                      runAsUser: 0
+                      privileged: false
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                          add: [CHOWN, DAC_OVERRIDE, FOWNER]
+                  command:
+                      - sh
+                      - -c
+                      - |
+                          set -eu
+                          H="/host-etc/hosts"
+                          IP="${REG_IP:?}"
+                          NAME="${REG_NAME:?}"
+                          # Remove any existing lines for this hostname
+                          sed -i "/[[:space:]]${NAME}\\([[:space:]]\\|$\\)/d" "$H"
+                          # Add the new entry
+                          echo "$IP $NAME" >> "$H"
+                          echo "Host entry added: $IP $NAME"
+                          sleep infinity
+                  env:
+                      - name: REG_IP
+                        value: "10.10.156.226"
+                      - name: REG_NAME
+                        value: "myrireg.local"
+                  volumeMounts:
+                      - { name: host-etc, mountPath: /host-etc }
+            volumes:
+                - name: host-root
+                  hostPath: { path: /, type: Directory }
+                - name: host-etc
+                  hostPath: { path: /etc, type: Directory }
+                - name: host-usr-local-share-ca-certificates
+                  hostPath:
+                      {
+                          path: /usr/local/share/ca-certificates,
+                          type: DirectoryOrCreate,
+                      }
+                - name: host-etc-docker-certs
+                  hostPath:
+                      { path: /etc/docker/certs.d, type: DirectoryOrCreate }
+                - name: host-etc-containerd-certs
+                  hostPath:
+                      { path: /etc/containerd/certs.d, type: DirectoryOrCreate }

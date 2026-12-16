@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+FROM --platform=$BUILDPLATFORM golang:1.22 AS build
+LABEL org.opencontainers.image.source=https://github.com/myriplane/trivial-golang-k8s-deployment
+LABEL org.opencontainers.image.description="Trivial Go K8s example"
+LABEL org.opencontainers.image.licenses=Apache-2.0
+ADD app /app
+ARG TARGETOS TARGETARCH
+ENV CGO_ENABLED=0
+WORKDIR /app
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o app .
+ENTRYPOINT [ "/app/app" ]

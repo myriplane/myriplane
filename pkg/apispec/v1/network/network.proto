@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.network;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/network";
+// this is k8s member cluster <---> myriplane communications
+import "google/api/annotations.proto";
+
+service NetworkService {
+    rpc AddClusterToMesh(AddClusterToMeshRequest) returns (AddClusterToMeshResponse) {
+        option (google.api.http) = {
+            post: "/v1/network/add"
+            body: "*"
+        };
+    }
+    rpc RemoveClusterFromMesh(RemoveClusterFromMeshRequest) returns (RemoveClusterFromMeshResponse) {
+        option (google.api.http) = {
+            post: "/v1/network/remove"
+            body: "*"
+        };
+
+    }
+}
+
+message AddClusterToMeshRequest {
+    string cluster_id = 1;
+    string cluster_name = 2;
+    string cluster_ip = 3;
+    int32 cluster_port = 4;
+}
+
+message AddClusterToMeshResponse {
+    string cluster_id = 1;
+    string cluster_name = 2;
+    string cluster_ip = 3;
+    int32 cluster_port = 4;
+}
+
+message RemoveClusterFromMeshRequest {
+    string cluster_id = 1;
+}
+
+message RemoveClusterFromMeshResponse {
+    string cluster_id = 1;
+}

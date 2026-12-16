@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+name: Build (make) myriplane
+on:
+  push:
+    # Don't run if only the .md -file is changed
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+  schedule:
+    # Once week 03:40 on Saturday
+    - cron: '40 3 * * Sat'
+
+# This allows a subsequently queued workflow run to interrupt previous runs
+concurrency:
+  group: myriplane-build-'${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  make-all:
+    strategy:
+      matrix:
+        golang-ver: ["1.25.0"]
+    runs-on: ${{ vars.BUILD_RUNNER }}
+    env:
+      PROTOC_VERSION: "29.2"
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      GIT_TOKEN: ${{ secrets.MYRISTUFF_ACCESS_TOKEN }}
+    steps:
+      - name: Fix ownership before checkout
+        run: sudo chown -R $(id -u):$(id -g) $GITHUB_WORKSPACE
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Run setup-dev
+        run: ./setup-dev.sh --cleanbin --all
+      - name: Build all (make)
+        run: |
+          # Add go path to $PATH
+          source env.sh
+          which go
+          go version
+          make clean && make all
+      - name: Post status to Slack testing_builds
+        if: failure()
+        uses: act10ns/slack@v2
+        with:
+          status: ${{ job.status }}
+          channel: '#testing_builds'
+  go-test:
+    needs: make-all
+    strategy:
+        matrix:
+          golang-ver: ["1.25.0"]
+    runs-on: ${{ vars.BUILD_RUNNER }}
+    steps:
+      - name: Fix ownership before checkout
+        run: sudo chown -R $(id -u):$(id -g) $GITHUB_WORKSPACE
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up golang
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.golang-ver }}
+      - name: Run setup-dev
+        run: ./setup-dev.sh --cleanbin --all && source env.sh
+      - name: build binaries
+        run: |
+          # Add go path to $PATH
+          source env.sh
+          which go
+          go version
+          make local setcap && make build-plugins
+      - name: Create etcd cert
+        run: ./gen-dev-certs.sh
+      - name: Start etcd
+        run: |
+          echo "Starting etcd in detached mode..."
+          ./run-etcd-dev-ssl-peer-dex.sh --detached
+          
+          # Wait for etcd to be ready
+          echo "Waiting for etcd to be ready..."
+          ETCD_COMPOSE_FILE="./etcd-dev-etc/docker-compose-etcd-dex.yml"
+          timeout=60
+          elapsed=0
+          while [ $elapsed -lt $timeout ]; do
+            if docker ps | grep -q etcd0; then
+              # Try to check etcd health using etcd0 hostname (matches certificate SAN)
+              if docker exec etcd0 etcdctl --endpoints=https://etcd0:2379 --cacert=/etc/etcd/ca.crt --cert=/etc/etcd/client.crt --key=/etc/etcd/client.key endpoint health 2>/dev/null | grep -q "is healthy"; then
+                echo "etcd is ready!"
+                break
+              fi
+            fi
+            sleep 2
+            elapsed=$((elapsed + 2))
+            echo "Waiting for etcd... ($elapsed/$timeout seconds)"
+          done
+          
+          if [ $elapsed -ge $timeout ]; then
+            echo "ERROR: etcd failed to start within $timeout seconds"
+            echo "etcd container logs:"
+            docker compose -f "$ETCD_COMPOSE_FILE" logs || true
+            docker ps -a | grep -E "etcd0|etcd1|etcd2|dex" || true
+            exit 1
+          fi
+          
+          # Add etcd0 to /etc/hosts if not already present
+          if ! grep -q "etcd0" /etc/hosts; then
+            echo "127.0.0.1 etcd0" | sudo tee -a /etc/hosts
+          fi
+      - name: Run tests
+        run: go test -v ./...
+      - name: Stop etcd
+        if: always()
+        run: |
+          echo "Stopping etcd..."
+          # Stop docker compose services
+          ETCD_COMPOSE_FILE="./etcd-dev-etc/docker-compose-etcd-dex.yml"
+          if [ -f "$ETCD_COMPOSE_FILE" ]; then
+            docker compose -f "$ETCD_COMPOSE_FILE" down --remove-orphans || true
+          fi
+          # Clean up any remaining containers
+          docker ps -a | grep -E "etcd0|etcd1|etcd2|dex" | awk '{print $1}' | xargs -r docker rm -f || true
+          echo "etcd cleanup complete"

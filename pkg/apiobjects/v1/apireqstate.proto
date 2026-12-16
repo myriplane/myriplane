@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "pkg/apiobjects/v1/transcript.proto";
+
+message ApiReqStatus {
+    string uuid = 1;
+    // identifier of the caller who made the requenst
+    string tokenid = 2;
+    // the time the request was created
+    int64 submitted = 3;
+    // the time the request was completed
+    int64 completed = 4;
+    // the last time the caller asked for status
+    //int64 last_checked = 4;
+    // PENDING, SUCCESS, FAILURE
+    uint32 status = 5;
+    // any error info
+    repeated string error_info = 6;
+    // response data if any (as string)
+    string data = 7;
+    // if true then a process is updating the API queue object.
+    bool locked = 8;
+    optional Transcript transcript = 9;
+    // if the data field is a protobuf message - this will be the data object
+    optional google.protobuf.Any data_obj = 10;
+}

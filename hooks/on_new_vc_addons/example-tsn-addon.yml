@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+# Example addon hook file for TSN (Time-Sensitive Networking) addon.
+# This file must be in hooks/on_new_vc_addons/ and must have vcAddon set.
+#
+# vcAddon: the addon name tenants use to request this addon (e.g. vcAddons: ["tsn"])
+# clusterLabelRequired: (optional) cluster must have this label set to "true" for the addon to be schedulable
+#
+#
+# Example tenant patch request (in assignVC.yaml):
+#   virtualClusters:
+#     - name: myvc
+#       clusterName: cluster1
+#       vcAddons:
+#         - tsn
+#
+vcAddon: "tsn"
+clusterLabelRequired: "myriplane/capability-tsn"
+
+hooks:
+  - name: "TSN ServiceAccount"
+    description: "Creates a ServiceAccount for TSN workloads in the VC's default namespace"
+    k8s_action:
+      doc: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: tsn-workload-sa
+          labels:
+            app.kubernetes.io/managed-by: myriplane
+            myriplane/addon: tsn

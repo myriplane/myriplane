@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+import "google/protobuf/timestamp.proto";
+//import "tagger/tagger.proto";
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+message Pod {
+    // Basic pod information
+    string name = 1;
+    string namespace = 2;
+    string uuid = 3;
+    int64 created = 4;
+    int64 updated = 5;
+    
+    // Pod status
+    string phase = 6;  // Pending, Running, Succeeded, Failed, Unknown
+    string status = 7;
+    uint64 last_status_change = 8;
+    
+    // Pod spec
+    repeated Container containers = 9;
+    repeated Container init_containers = 10;
+    repeated Volume volumes = 11;
+    
+    // Pod metadata
+    map<string, string> labels = 12;
+    map<string, string> annotations = 13;
+    
+    // Pod scheduling
+    string node_name = 14;
+    string host_ip = 15;
+    string pod_ip = 16;
+    
+    // Pod conditions
+    repeated PodCondition conditions = 17;
+    
+    // Pod restart policy
+    string restart_policy = 18;  // Always, OnFailure, Never
+    
+    // Pod security context
+    SecurityContext security_context = 19;
+    // Myriplane specific information:
+    // information about the cluster
+    string cluster_name = 20;
+    string cluster_uuid = 21;
+    // information about the virtual cluster
+    string vc_name = 22;
+    string vc_uuid = 23;    
+    // information about the meta deployment
+    string md_name = 24;
+    string md_uuid = 25;
+    // information about the tenant
+    string tenant_name = 26;
+    string tenant_uuid = 27;    
+
+    // this is a sub=identifier for the MD. It might be the K8sdep 'deploy' field or another field
+    // if another kind of deployment is used (helm, gitops, etc)
+    string deploy_id = 28;
+}
+
+message Container {
+    string name = 1;
+    string image = 2;
+    repeated string command = 3;
+    repeated string args = 4;
+    repeated EnvVar env = 5;
+    repeated VolumeMount volume_mounts = 6;
+    ResourceRequirements resources = 7;
+    repeated ContainerPort ports = 8;
+    SecurityContext security_context = 9;
+    repeated Probe probes = 10;
+}
+
+message Volume {
+    string name = 1;
+    oneof volume_source {
+        EmptyDirVolumeSource empty_dir = 2;
+        SecretVolumeSource secret = 3;
+        ConfigMapVolumeSource config_map = 4;
+        PersistentVolumeClaimSource persistent_volume_claim = 5;
+        HostPathVolumeSource host_path = 6;
+    }
+}
+
+message VolumeMount {
+    string name = 1;
+    string mount_path = 2;
+    bool read_only = 3;
+}
+
+message EnvVar {
+    string name = 1;
+    string value = 2;
+    optional EnvVarSource value_from = 3;
+}
+
+message EnvVarSource {
+    oneof source {
+        SecretKeySelector secret_key_ref = 1;
+        ConfigMapKeySelector config_map_key_ref = 2;
+    }
+}
+
+message ResourceRequirements {
+    map<string, string> requests = 1;
+    map<string, string> limits = 2;
+}
+
+message ContainerPort {
+    string name = 1;
+    int32 container_port = 2;
+    string protocol = 3;
+    string host_ip = 4;
+    int32 host_port = 5;
+}
+
+message SecurityContext {
+    bool privileged = 1;
+    map<string, string> capabilities = 2;
+    bool read_only_root_filesystem = 3;
+    int64 run_as_user = 4;
+    int64 run_as_group = 5;
+    repeated int64 run_as_non_root = 6;
+    bool allow_privilege_escalation = 7;
+}
+
+message Probe {
+    repeated string exec = 1;
+    HTTPGetAction http_get = 2;
+    TCPSocketAction tcp_socket = 3;
+    int32 initial_delay_seconds = 4;
+    int32 period_seconds = 5;
+    int32 timeout_seconds = 6;
+    int32 success_threshold = 7;
+    int32 failure_threshold = 8;
+}
+
+message HTTPGetAction {
+    string path = 1;
+    int32 port = 2;
+    string host = 3;
+    string scheme = 4;
+    repeated HTTPHeader http_headers = 5;
+}
+
+message HTTPHeader {
+    string name = 1;
+    string value = 2;
+}
+
+message TCPSocketAction {
+    int32 port = 1;
+    string host = 2;
+}
+
+message PodCondition {
+    string type = 1;
+    string status = 2;
+    google.protobuf.Timestamp last_probe_time = 3;
+    google.protobuf.Timestamp last_transition_time = 4;
+    string reason = 5;
+    string message = 6;
+}
+
+message EmptyDirVolumeSource {
+    string medium = 1;
+    string size_limit = 2;
+}
+
+message SecretVolumeSource {
+    string secret_name = 1;
+    repeated KeyToPath items = 2;
+    int32 default_mode = 3;
+    bool optional = 4;
+}
+
+message ConfigMapVolumeSource {
+    string name = 1;
+    repeated KeyToPath items = 2;
+    int32 default_mode = 3;
+    bool optional = 4;
+}
+
+message KeyToPath {
+    string key = 1;
+    string path = 2;
+    int32 mode = 3;
+}
+
+message PersistentVolumeClaimSource {
+    string claim_name = 1;
+    bool read_only = 2;
+}
+
+message HostPathVolumeSource {
+    string path = 1;
+    string type = 2;
+}
+
+message SecretKeySelector {
+    string name = 1;
+    string key = 2;
+    bool optional = 3;
+}
+
+message ConfigMapKeySelector {
+    string name = 1;
+    string key = 2;
+    bool optional = 3;
+}

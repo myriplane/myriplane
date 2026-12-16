@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+redirect_uri: http://loginmyriplane:5555/callback
+#client_id:
+#client_secret:
+issuer_url: http://dex:5556
+#listen: :8080
+tls_cert: "{{this}}/myri-dev-etc/loginmyriplane+3.pem"
+tls_key: "{{this}}/myri-dev-etc/loginmyriplane+3-key.pem"
+issuer_root_ca:
+log_level: debug
+client_id: myriplane-dex
+client_secret: ZXhhbXBsZS1hcHAtc2VjcmV0
+etcd:
+  endpoints:
+    - https://etcd0:2379
+    - https://etcd1:2379
+    - https://etcd2:2379
+  tls_cert: "{{this}}/etcd-dev-etc/client.crt"
+  tls_key: "{{this}}/etcd-dev-etc/client.key"
+  tls_ca: "{{this}}/etcd-dev-etc/ca.crt"
+  namespace: myriplane
+root_user_hash: $argon2id$v=19$m=16384,t=12,p=4$ntH5RV0GaEfSTlgxbGrAQw$VLi/vue/xBqCWxJm2YwTX5IrNJDe7moI9PQ3tHz9FoBosVgcY28fm+kUZYM7GzzM
+tune:
+  cluster_controller_reconcile_timer: 15s
+  # MyriAgent Image Configuration
+  myriagent_registry_username: <username>
+  myriagent_registry_password: <password/token>
+  myriagent_registry_email: <email>
+  myriagent_image_pull_secret: myriagent-secret
+  myriagent_image_pull_policy: Always
+  myriagent_image_registry: ghcr.io
+  myriagent_image_name: myriplane/myriplane/myriagent
+  myriagent_image_tag: prealpha1
+  myriagent_pull_secret_refresh_interval: 24h
+  # MyriAgent Namespace Configuration
+  myriagent_namespace: myrisys  # Default namespace for MyriAgent deployment

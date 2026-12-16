@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+// RootUser is a special user which can manipulate any object
+// it should be used for setup and maintenance tasks only
+// not for cluster access. There is only one root user.
+message RootUser {
+    // the API version
+    string apiver = 1;
+    int64 created = 2;
+    // the most recently updated timestamp
+    // would be the most accurate copy (highest number)
+    // these are implemented as a UnixNano()
+    int64 updated = 3;
+    string email = 4;
+    string tenant_id = 5;
+    string hash = 6;
+    // the last good token version - any token LOWER than this version 
+    // is not a valid token
+    int64 good_token_version = 7;
+    // the last produced token - the next token will be this + 1
+    int64 last_token_version = 8;
+
+}

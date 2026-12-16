@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "pkg/apiobjects/v1/crdt.proto";
+
+// DeltaOperation represents the type of change in a gossip delta
+enum DeltaOperation {
+    DELTA_PUT = 0;
+    DELTA_DELETE = 1;    // Represented as tombstone
+}
+
+// GossipDelta represents a single object change to be synchronized
+message GossipDelta {
+    // Object type: "tenant", "user", "vc_location", "cluster_summary"
+    string object_type = 1;
+    // Unique identifier for the object
+    string object_uuid = 2;
+
+    // The serialized object data (protobuf Any)
+    bytes object_data = 3;
+
+    // CRDT metadata for merging
+    CRDTMetadata crdt = 4;
+
+    // Operation type
+    DeltaOperation operation = 5;
+}
+
+// GossipSyncRequest initiates a push-pull synchronization between federation members
+message GossipSyncRequest {
+    // Sender identification
+    string sender_member_id = 1;
+    uint64 sender_epoch = 2;
+
+    // Bloom filter of known object UUIDs for efficient diff detection
+    // If a UUID is NOT in the bloom filter, the responder should send it
+    bytes known_objects_bloom = 3;
+    int32 bloom_hash_count = 4;
+    int32 bloom_bit_size = 5;
+
+    // Deltas the sender is pushing to the responder
+    repeated GossipDelta deltas = 6;
+
+    // Request specific object types (empty = all types)
+    repeated string requested_types = 7;
+
+    // Maximum number of deltas to return in response
+    int32 max_response_deltas = 8;
+
+    // Protocol version for compatibility
+    int32 protocol_version = 9;
+
+    // Continuation token for paginated responses
+    string continuation_token = 10;
+}
+
+// GossipSyncResponse is the response to a push-pull sync request
+message GossipSyncResponse {
+    // Responder identification
+    string responder_member_id = 1;
+    uint64 responder_epoch = 2;
+
+    // Deltas the responder has that the sender might not
+    repeated GossipDelta deltas = 3;
+
+    // UUIDs of received deltas that were successfully accepted
+    repeated string acked_uuids = 4;
+
+    // UUIDs of received deltas that were rejected (e.g., stale version)
+    repeated string rejected_uuids = 5;
+
+    // Pagination: if true, more deltas are available
+    bool has_more = 6;
+    string continuation_token = 7;
+
+    // Error information if sync partially failed
+    string error_message = 8;
+}
+
+// GossipOutboxEntry stores pending outbound deltas waiting to be ACKed by all members
+message GossipOutboxEntry {
+    string uuid = 1;
+    GossipDelta delta = 2;
+
+    // Map of member_id -> acked (true if that member has ACKed this entry)
+    map<string, bool> acked_by = 3;
+
+    // Retry tracking
+    int32 send_attempts = 4;
+    int64 created_at_ns = 5;
+    int64 last_send_attempt_ns = 6;
+}
+
+// GossipHealthRequest is a lightweight liveness check
+message GossipHealthRequest {
+    string sender_member_id = 1;
+}
+
+// GossipHealthResponse indicates the member is alive and its current state
+message GossipHealthResponse {
+    string responder_member_id = 1;
+    uint64 epoch = 2;
+    int64 timestamp_ns = 3;
+    string status = 4;    // "healthy", "degraded", "syncing"
+}

@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+hooks:
+    - name: add-myrireg-host
+      k8s_action:
+        doc: |
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: myrireg-pull-secret
+            namespace: kube-system
+          type: kubernetes.io/dockerconfigjson
+          data:
+            .dockerconfigjson: {{MYRIREG_CLUSTER_PULL_SECRET}}
+          ---
+          apiVersion: apps/v1
+          kind: DaemonSet
+          metadata:
+            name: add-registry-host
+            namespace: kube-system
+          spec:
+            selector: { matchLabels: { app: add-registry-host } }
+            template:
+              metadata: { labels: { app: add-registry-host } }
+              spec:
+                hostPID: true
+                tolerations: [{ operator: "Exists" }]
+                initContainers:
+                  # Install CA certificate on the host node
+                  - name: install-ca-cert
+                    image: ubuntu:22.04
+                    securityContext: { privileged: true }
+                    command:
+                      - sh
+                      - -c
+                      - |
+                        set -eu
+                        echo "Installing mkcert CA certificate on host..."
+
+                        # Decode base64-encoded CA PEM (avoids YAML multiline escaping issues)
+                        CA_CERT="$(echo "${CA_CERT_B64:?}" | base64 -d)"
+
+                        # Install CA to system trust store
+                        CA_CERT_FILE="/host-usr-local-share-ca-certificates/myrireg-ca.crt"
+                        echo "$CA_CERT" > "$CA_CERT_FILE"
+                        chmod 644 "$CA_CERT_FILE"
+
+                        # Update system CA trust (using chroot to run on host)
+                        chroot /host /usr/sbin/update-ca-certificates
+
+                        # Install CA for Docker/containerd
+                        DOCKER_CERT_DIR="/host-etc-docker-certs/${REG_NAME:?}"
+                        mkdir -p "$DOCKER_CERT_DIR"
+                        echo "$CA_CERT" > "$DOCKER_CERT_DIR/ca.crt"
+                        chmod 644 "$DOCKER_CERT_DIR/ca.crt"
+
+                        # Configure containerd to trust the registry (containerd 1.7+ style)
+                        CONTAINERD_CERT_DIR="/host-etc-containerd-certs/${REG_NAME}"
+                        mkdir -p "$CONTAINERD_CERT_DIR"
+                        echo "$CA_CERT" > "$CONTAINERD_CERT_DIR/ca.crt"
+                        chmod 644 "$CONTAINERD_CERT_DIR/ca.crt"
+
+                        # Create hosts.toml for containerd registry configuration
+                        HOSTS_TOML="$CONTAINERD_CERT_DIR/hosts.toml"
+                        echo 'server = "https://'"${REG_NAME}"'"' > "$HOSTS_TOML"
+                        echo '' >> "$HOSTS_TOML"
+                        echo '[host."https://'"${REG_NAME}"'"]' >> "$HOSTS_TOML"
+                        echo '  ca = ["/etc/containerd/certs.d/'"${REG_NAME}"'/ca.crt"]' >> "$HOSTS_TOML"
+                        echo '  skip_verify = false' >> "$HOSTS_TOML"
+                        chmod 644 "$HOSTS_TOML"
+
+                        # Configure containerd to use certs.d directory
+                        CONTAINERD_CONFIG="/host-etc/containerd/config.toml"
+                        NEEDS_RESTART=false
+
+                        if grep -q 'config_path = ""' "$CONTAINERD_CONFIG"; then
+                          echo "Updating containerd config to use certs.d directory..."
+                          sed -i 's|config_path = ""|config_path = "/etc/containerd/certs.d"|g' "$CONTAINERD_CONFIG"
+                          NEEDS_RESTART=true
+                        else
+                          echo "containerd config_path already set to use certs.d"
+                        fi
+
+                        # Check containerd version
+                        echo "Checking containerd version..."
+                        chroot /host containerd --version 2>/dev/null || echo "Could not get containerd version"
+
+                        # Get containerd PID before restart
+                        CONTAINERD_PID_BEFORE=$(chroot /host pidof containerd 2>/dev/null || echo "unknown")
+                        echo "containerd PID before restart: $CONTAINERD_PID_BEFORE"
+
+                        # Always restart containerd to pick up certificate and hosts.toml changes
+                        echo "Restarting containerd to apply CA certificate and registry configuration..."
+                        if chroot /host systemctl restart containerd 2>/dev/null; then
+                          echo "containerd restarted successfully via systemctl"
+                        else
+                          echo "systemctl failed, attempting manual kill and restart..."
+                          # Use kill directly with PID
+                          if [ "$CONTAINERD_PID_BEFORE" != "unknown" ] && [ -n "$CONTAINERD_PID_BEFORE" ]; then
+                            echo "Attempting to kill containerd PID $CONTAINERD_PID_BEFORE with SIGKILL..."
+                            chroot /host kill -9 $CONTAINERD_PID_BEFORE 2>/dev/null && echo "Sent SIGKILL to PID $CONTAINERD_PID_BEFORE" || echo "Failed to kill PID $CONTAINERD_PID_BEFORE"
+                            sleep 10
+                            # Verify containerd is back up
+                            if chroot /host crictl pods >/dev/null 2>&1; then
+                              echo "containerd restarted successfully"
+                            else
+                              echo "Warning: containerd may not have restarted properly"
+                            fi
+                          else
+                            echo "ERROR: Could not determine containerd PID, cannot restart"
+                          fi
+                        fi
+
+                        # Get containerd PID after restart
+                        CONTAINERD_PID_AFTER=$(chroot /host pidof containerd 2>/dev/null || echo "unknown")
+                        echo "containerd PID after restart: $CONTAINERD_PID_AFTER"
+
+                        if [ "$CONTAINERD_PID_BEFORE" = "$CONTAINERD_PID_AFTER" ]; then
+                          echo "WARNING: containerd PID did not change! Process may not have actually restarted."
+                        else
+                          echo "SUCCESS: containerd PID changed from $CONTAINERD_PID_BEFORE to $CONTAINERD_PID_AFTER"
+                        fi
+
+                        echo "CA certificate installation complete"
+                    env:
+                      - name: REG_NAME
+                        value: "{{REG_NAME}}"
+                      - name: CA_CERT_B64
+                        value: "{{CA_CERT_B64}}"
+                    volumeMounts:
+                      - { name: host-root, mountPath: /host }
+                      - { name: host-usr-local-share-ca-certificates, mountPath: /host-usr-local-share-ca-certificates }
+                      - { name: host-etc-docker-certs, mountPath: /host-etc-docker-certs }
+                      - { name: host-etc-containerd-certs, mountPath: /host-etc-containerd-certs }
+                      - { name: host-etc, mountPath: /host-etc }
+                containers:
+                  - name: patch-hosts
+                    image: busybox:1.36
+                    securityContext: { privileged: true }
+                    command:
+                      - sh
+                      - -c
+                      - |
+                        set -eu
+                        H="/host-etc/hosts"
+                        IP="${REG_IP:?}"
+                        NAME="${REG_NAME:?}"
+                        # Remove any existing lines for this hostname
+                        sed -i "/[[:space:]]${NAME}\\([[:space:]]\\|$\\)/d" "$H"
+                        # Add the new entry
+                        echo "$IP $NAME" >> "$H"
+                        echo "Host entry added: $IP $NAME"
+                        sleep infinity
+                    env:
+                      - name: REG_IP
+                        value: "{{REG_IP}}"
+                      - name: REG_NAME
+                        value: "{{REG_NAME}}"
+                    volumeMounts:
+                      - { name: host-etc, mountPath: /host-etc }
+                volumes:
+                  - name: host-root
+                    hostPath: { path: /, type: Directory }
+                  - name: host-etc
+                    hostPath: { path: /etc, type: Directory }
+                  - name: host-usr-local-share-ca-certificates
+                    hostPath: { path: /usr/local/share/ca-certificates, type: DirectoryOrCreate }
+                  - name: host-etc-docker-certs
+                    hostPath: { path: /etc/docker/certs.d, type: DirectoryOrCreate }
+                  - name: host-etc-containerd-certs
+                    hostPath: { path: /etc/containerd/certs.d, type: DirectoryOrCreate }

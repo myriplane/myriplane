@@ -1,0 +1,292 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/auth/auth.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AuthService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/auth/admin": {
+      "post": {
+        "summary": "This is a login for the \"myriplane admin\" user - which is a user with special privileges\nand who's credential is stored internally in myriplane",
+        "operationId": "AuthService_LoginAdmin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authLoginAdminResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/authLoginAdminRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/code": {
+      "post": {
+        "summary": "This is step 3 in the three-step process for login for a OpenID Connect user\nSee LoginOIDC() for more details",
+        "operationId": "AuthService_LoginWithCode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authLoginWithCodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/authLoginWithCodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/oidc": {
+      "post": {
+        "summary": "this is the first API in a three-step process for login for a OpenID Connect user\n(1) the first step is to return a URL to the user which they can use to login\n(2) the URL will be one myriplane serves, and will redirect to the OpenID Connect provider\nonce the user has logged in, they will be redirected back to myriplane\n(3) and be provided a unique code which can be used to get a JWT token",
+        "operationId": "AuthService_LoginOIDC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authLoginOIDCResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/authLoginOIDCRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/secret": {
+      "post": {
+        "summary": "this alternate API applies to a provide which supports logging in\nwith a secret - this is used for providers like Keycloak which support",
+        "operationId": "AuthService_LoginWithSecret",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authLoginWithSecretResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/authLoginWithSecretRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "authLoginAdminRequest": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        }
+      }
+    },
+    "authLoginAdminResponse": {
+      "type": "object",
+      "properties": {
+        "admintoken": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "authLoginOIDCRequest": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "title": "the username of the user - this must match the username in the OpenID Connect provider"
+        },
+        "onetimetoken": {
+          "type": "string",
+          "title": "a random string which is provided by the client - it merely needs to be unique and login enough (32 chars)\nit will be used again in the LoginWithCode() call"
+        }
+      }
+    },
+    "authLoginOIDCResponse": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "the URL to redirect the user to complete the login process"
+        },
+        "instructions": {
+          "type": "string",
+          "title": "instructions to the user on how to complete the login process"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "authLoginWithCodeRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "a code (string) which is provided by myriplane to user in their browser\nafter logging in with the OpenID Connect provider"
+        },
+        "onetimetoken": {
+          "type": "string",
+          "title": "the same random string which was provided in the LoginOIDC() call"
+        },
+        "provider": {
+          "type": "string",
+          "title": "provider name - this is used to determine which provider to use\nif not provided, the default provider will be used"
+        }
+      }
+    },
+    "authLoginWithCodeResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "title": "the JWT token which can be used to access the API"
+        },
+        "error": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string",
+          "title": "the provider name which was used to login"
+        }
+      }
+    },
+    "authLoginWithSecretRequest": {
+      "type": "object",
+      "properties": {
+        "clientid": {
+          "type": "string"
+        },
+        "secret": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string",
+          "title": "provider name - this is used to determine which provider to use\nif not provided, the default provider will be used"
+        }
+      }
+    },
+    "authLoginWithSecretResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

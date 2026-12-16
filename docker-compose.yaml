@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+# ─────────────────────────────────────────────────────────────
+# Myriplane – Docker Compose (local / evaluation)
+# ─────────────────────────────────────────────────────────────
+# Brings up myriplane + a single-node etcd with auto-generated TLS.
+# Just run:  docker compose up
+# ─────────────────────────────────────────────────────────────
+
+services:
+  # ── cert-manager (one-shot: generates all TLS certs) ───────
+  cert-manager:
+    image: smallstep/step-cli:latest@sha256:db8b7021183252b5ff1e0f7e24778a140131e320bb14c1f2198d4e41cc67c908
+    container_name: myriplane-cert-manager
+    user: "0:0"
+    volumes:
+      - certs:/certs
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+
+        required_files="
+        /certs/ca.crt
+        /certs/ca.key
+        /certs/etcd/server.crt
+        /certs/etcd/server.key
+        /certs/etcd/ca.crt
+        /certs/etcd-client/tls.crt
+        /certs/etcd-client/tls.key
+        /certs/etcd-client/ca.crt
+        /certs/myriplane-server/tls.crt
+        /certs/myriplane-server/tls.key
+        /certs/myriplane-server/ca.crt
+        /certs/internal-ca/tls.crt
+        /certs/internal-ca/tls.key
+        "
+
+        missing_files=""
+        existing_files=0
+        for file in $$required_files; do
+          if [ -f "$$file" ]; then
+            existing_files=$$((existing_files + 1))
+          else
+            missing_files="$$missing_files $$file"
+          fi
+        done
+
+        # Skip only when the full certificate set is present.
+        if [ -z "$$missing_files" ]; then
+          echo "Certificates already exist, skipping generation."
+          exit 0
+        fi
+
+        # If the volume contains a partial cert set, clear it and regenerate.
+        if [ "$$existing_files" -gt 0 ]; then
+          echo "Partial certificate state detected, regenerating certificate set."
+          rm -rf /certs/etcd /certs/etcd-client /certs/myriplane-server /certs/internal-ca
+          rm -f /certs/ca.crt /certs/ca.key
+        fi
+
+        echo "==> Generating TLS certificates..."
+        mkdir -p /certs/etcd /certs/etcd-client /certs/myriplane-server /certs/internal-ca
+
+        # 1. Root CA
+        step certificate create "myriplane-dev-ca" \
+          /certs/ca.crt /certs/ca.key \
+          --profile root-ca --no-password --insecure --not-after=2160h
+
+        # 2. etcd server cert
+        step certificate create "etcd" \
+          /certs/etcd/server.crt /certs/etcd/server.key \
+          --profile leaf --ca /certs/ca.crt --ca-key /certs/ca.key \
+          --san etcd --san localhost --san 127.0.0.1 \
+          --no-password --insecure --not-after=720h
+        cp /certs/ca.crt /certs/etcd/ca.crt
+
+        # 3. etcd client cert (myriplane → etcd)
+        step certificate create "myriplane-etcd-client" \
+          /certs/etcd-client/tls.crt /certs/etcd-client/tls.key \
+          --profile leaf --ca /certs/ca.crt --ca-key /certs/ca.key \
+          --san myriplane --san localhost --san 127.0.0.1 \
+          --no-password --insecure --not-after=720h
+        cp /certs/ca.crt /certs/etcd-client/ca.crt
+
+        # 4. myriplane HTTPS server cert
+        step certificate create "myriplane" \
+          /certs/myriplane-server/tls.crt /certs/myriplane-server/tls.key \
+          --profile leaf --ca /certs/ca.crt --ca-key /certs/ca.key \
+          --san myriplane --san myriplane.local --san localhost --san 127.0.0.1 \
+          --no-password --insecure --not-after=720h
+        cp /certs/ca.crt /certs/myriplane-server/ca.crt
+
+        # 5. Internal CA (for gRPC / virtual-cluster signing) – must be RSA
+        step certificate create "myriplane-internal-ca" \
+          /certs/internal-ca/tls.crt /certs/internal-ca/tls.key \
+          --profile root-ca --kty RSA --size 2048 \
+          --no-password --insecure --not-after=2160h
+
+        echo "==> All certificates generated."
+    networks:
+      - myriplane
+
+  # ── etcd (single node, TLS) ────────────────────────────────
+  etcd:
+    image: ${ETCD_IMAGE:-quay.io/coreos/etcd:v3.6.5@sha256:7765cc8a528e441b8032365eb36a96074e710bad2a6bf668699d0548c410baed}
+    container_name: myriplane-etcd
+    restart: unless-stopped
+    depends_on:
+      cert-manager:
+        condition: service_completed_successfully
+    command:
+      - etcd
+      - --name=etcd-0
+      - --data-dir=/data
+      - --wal-dir=/data/wal
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd:2379
+      - --initial-advertise-peer-urls=https://etcd:2380
+      - --initial-cluster-state=new
+      - --initial-cluster-token=etcd-myriplane
+      - --initial-cluster=etcd-0=https://etcd:2380
+      # TLS – client auth
+      - --client-cert-auth
+      - --trusted-ca-file=/certs/etcd/ca.crt
+      - --cert-file=/certs/etcd/server.crt
+      - --key-file=/certs/etcd/server.key
+      # TLS – peer auth (same certs for single-node)
+      - --peer-client-cert-auth
+      - --peer-trusted-ca-file=/certs/etcd/ca.crt
+      - --peer-cert-file=/certs/etcd/server.crt
+      - --peer-key-file=/certs/etcd/server.key
+    volumes:
+      - etcd-data:/data
+      - certs:/certs:ro
+    healthcheck:
+      test:
+        - CMD
+        - etcdctl
+        - --endpoints=https://127.0.0.1:2379
+        - --cacert=/certs/etcd/ca.crt
+        - --cert=/certs/etcd/server.crt
+        - --key=/certs/etcd/server.key
+        - endpoint
+        - health
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - myriplane
+
+  # ── myriplane ──────────────────────────────────────────────
+  myriplane:
+    build:
+      context: .
+      dockerfile: Dockerfile.myriplane
+    image: myriplane:local
+    container_name: myriplane
+    restart: unless-stopped
+    depends_on:
+      cert-manager:
+        condition: service_completed_successfully
+      etcd:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cp /certs/myriplane-server/ca.crt /usr/local/share/ca-certificates/myriplane-ca.crt \
+        && update-ca-certificates 2>/dev/null \
+        && ./myriplane run --no-log-tags=JWTFAC,ETCDRV,AUTHWR,TRKOBJ
+    volumes:
+      - certs:/certs:ro
+      - ./compose-config.example.yaml:/etc/myriplane/config.yaml:ro
+      - ./hooks/on_new_vc:/etc/myriplane/hooks/on_new_vc:ro
+      - ./hooks/on_new_cluster:/etc/myriplane/hooks/on_new_cluster:ro
+    ports:
+      - "${MYRIPLANE_BIND:-127.0.0.1}:${MYRIPLANE_PORT:-443}:443"
+    networks:
+      - myriplane
+
+volumes:
+  etcd-data:
+  certs:
+
+networks:
+  myriplane:
+    driver: bridge

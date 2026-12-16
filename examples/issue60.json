@@ -1,0 +1,28 @@
+{
+"options": "merge",
+"metaDeployment": {
+  "apiver": "meta/v1",
+  "name": "test-md",
+  "clusters": {
+    "clusters": [
+      {
+        "name": "cluster3"
+      }
+    ]
+  },
+  "virtual_clusters": {
+    "virtual_clusters": [
+      {
+        "name": "vc-b"
+      }
+    ]
+  },
+  "deployments": {
+    "test-config": {
+      "name": "test-config",
+      "deploymentTxt": "apiVersion: v1\nkind: ConfigMap\nmetadata:\\n    name: test-cm\n    namespace: default\ndata:\n    TEST_KEY: \"test_value\""
+    }
+  }
+},
+"tenantName": "testtenant3"
+}

@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.status;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/status";
+
+import "google/api/annotations.proto";
+import "pkg/server/authware/proto/annotations.proto";
+import "pkg/apiobjects/v1/transcript.proto";
+import "pkg/apiobjects/v1/apireqstate.proto";
+
+service StatusService {
+    rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/status/ok"
+            body: "*"
+        };
+        option (annotations.noauth) = true;
+    }
+    rpc GetStatusWithAuth(GetStatusRequest) returns (GetStatusResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/status/auth"
+            body: "*"
+        };
+    }
+    // retruns the status of an API request
+    rpc GetAPIReqStatus(GetAPIReqStatusRequest) returns (GetAPIReqStatusResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/status/apireq"
+            body: "*"
+        };
+    }
+    // this is developments test API only.
+    // it is for testing the deferred API request handling
+    rpc DoAPIReqTest(DoAPIReqTestRequest) returns (DoAPIReqTestResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/status/apireqtest"
+            body: "*"
+        };
+    }
+}
+
+message DoAPIReqTestRequest {
+    // a timeout in milliseconds for when the APU should be 'completed'
+    int64 timeout_for_test = 1;
+    // a dummy value to return- the API will just return it back. used to test the deferred API request handling
+    string some_value = 2;
+}
+
+message DoAPIReqTestResponse {
+    // a deferred API request uuid - used to lookup the status
+    string uuid = 1;
+}
+
+message GetAPIReqStatusRequest {
+    repeated string uuids = 1;
+    bool no_transcript = 2;
+}
+
+message GetAPIReqStatusResponse {
+    repeated StatusResponseTuple status = 1;
+    optional string error = 2;
+}
+
+message StatusResponseTuple {
+    myriplane.v1.apiobjects.ApiReqStatus status = 10;
+    
+    string uuid = 1;
+    // if an error occurred - this will be the error message when trying to get the status of the API request
+    string api_error = 2;
+    // uint32 status = 2;
+    // repeated string error = 3;
+    // int64 submitted = 4;
+    // int64 completed = 5;
+    // string data = 6;
+    // optional myriplane.v1.apiobjects.Transcript transcript = 10;
+}
+
+message GetStatusRequest {
+    string username = 1;
+    string onetimetoken = 2;
+}
+
+message GetStatusResponse {
+    string status = 1; // status string
+    optional string error = 2;
+    optional string details = 3;
+    optional string whoami = 4;
+    optional string myri_id = 5 [json_name = "myri_id"]; // the myri_id of this myriplane instance
+}

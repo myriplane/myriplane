@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "google/protobuf/timestamp.proto";
+import "pkg/apiobjects/v1/transcript.proto";
+
+
+message Cluster {
+    string apiver = 1;
+    string uuid = 2;
+    string name = 3;
+    int64 created = 4;
+    int64 updated = 5;
+    bytes ca_data = 6;
+    bytes cert_data = 7;
+    // corresponds to kubeconfig users.user.client-key-data field
+    bytes key_data = 8;
+    // corresponds to kubeconfig users.user.token field
+    string bearer_token = 9;
+    // corresponds to kubeconfig clusters.cluster.insecure-skip-tls-verify field
+    // either a bearer token or a client key and cert must be provided
+    bool insecure_skip_tls_verify = 10;
+    repeated ClusterAddr addr = 11;
+    ClusterStats stats = 12;
+    // this is a map of all the virtual clusters in the cluster
+    // key is the name of the virtual cluster
+    // value is the VCRef
+    map<string, VCRef> vc_map = 13;
+    // list of all node wide. uid (k8s uid) is the key
+    map<string, NodeStatusWide> node_wide = 14;
+    // not used d in the database, but used when responding with a non-wide node status (i.e. more info)
+    map<string, NodeStatus> node = 15;
+    // status of multitenancy: "ok", "failed", "pending" (i.e installing), "unknown" (just imported?)
+    string multitenancy_status = 16;
+    // this is a map for associated TrackedK8SObj objects. These objects
+    // are not apart of any virtual cluster, but are associated with the cluster.
+    // the map is the global index name of the TrackedK8SObj (which can be looked up directly in the db) to
+    // the local tracking name (EncodeTrackedObjectName)
+    // and created with EncodeTrackK8sGlobalIndexName
+    map<string, string> tracking = 17;
+    int64 multitenancy_status_lastchange = 18;
+    optional Transcript multitenancy_status_transcript = 19;
+    // maps a well know deferred response API type (identified by a string) to a list of uuids of the API requests which are deferred
+    map<string, DeferredResponseList> deferred_responses = 20;
+    map<string, string> labels = 21;
+}
+
+message DeferredReqOpts {
+    bool dontclose = 1;
+}
+
+message DeferredResponseList {
+    // each of these is an outstanding API request which is in storage, but not yet responded to
+    // the bool value is unimportant, it is just a unique set of uuids
+    map <string, DeferredReqOpts> ApiReqStatusUuids = 1;
+}
+
+message NodeStatus {
+    string uid = 1;
+    string name = 2;
+    string internal_ip = 3;
+    bool ready = 4;
+    string reason = 5;
+}
+
+// Represents a Taint similar to k8s.io/api/core/v1.Taint.
+message Taint {
+  string key = 1;
+  string value = 2;
+  string effect = 3;
+  // This corresponds to the optional TimeAdded in the Taint struct.
+  // Omit or make optional if it's not needed.
+  google.protobuf.Timestamp time_added = 4;
+}
+
+// Represents a resource list similar to k8s.io/api/core/v1.ResourceList.
+// Typically this is a map of resource-name -> quantity-string.
+message ResourceList {
+  map<string, string> resources = 1;
+  map<string, string> previous = 2;
+}
+
+// NodeStatusWide holds comprehensive node information.
+message NodeStatusWide {
+  string uid = 1;
+  string name = 2;
+  string internal_ip = 3;
+  bool ready = 4;
+  string reason = 5;
+
+  // Labels is a map of label-key -> label-value.
+  map<string, string> labels = 6;
+
+  // Taints is a list of Taint objects.
+  repeated Taint taints = 7;
+
+  // Capacity is a map of resource-name -> quantity-string.
+  ResourceList capacity = 8;
+
+  // Allocatable is a map of resource-name -> quantity-string.
+  ResourceList allocatable =9;
+
+  string kernel_version = 10;
+  string os_image = 11;
+  string container_runtime_version = 12;
+  string kubelet_version = 13;
+  string architecture = 14;
+  string operating_system = 15;
+  string provider_id = 16;
+
+  // CreationTimestamp in Kubernetes is metav1.Time, here translated
+  // to google.protobuf.Timestamp.
+  google.protobuf.Timestamp creation_timestamp = 17;
+}
+
+
+
+message ClusterEvent {
+    string type = 1;
+    uint64 timestamp = 2;
+}
+
+message ClusterStats {
+    uint64 latency_from_controlplane = 1;
+    uint64 latency_from_controlplane_last_hour = 2;
+    uint64 latency_from_controlplane_last_day = 3;
+    uint64 latency_from_controlplane_last_week = 4;
+    uint64 latency_from_controlplane_last_month = 5;
+    uint64 last_contact = 6;
+    uint64 last_failure = 7;
+    uint64 contact_failure_count_total = 8;
+    uint64 contact_failure_count_last_hour = 9;
+    uint64 contact_failure_count_last_day = 10;
+    uint64 contact_failure_count_last_week = 11;
+    uint64 contact_failure_count_last_month = 12;
+    // a list of all the last contact failures (with reasons) - the number stored is a tunable
+    repeated ClusterEvent contact_failure_events = 13;
+    // a list of all the last events - the number stored is a tunable
+    repeated ClusterEvent events = 14;
+    uint64 total_contacts_eternity = 15;
+    // OK or ERROR with details
+    string current_status = 16;
+    uint64 last_status_change = 17;
+}
+
+// the VCRef is a reference to a virtual cluster
+message VCRef {
+    string name = 1;
+    string namespace = 2;
+    // uuid index in the virtual cluster object index
+    string uuid = 3;
+    // so we don't have to reparse the kubeconfig often
+    // this uses pkg/utils.FastHash()
+    uint64 kubeconfig_checksum = 4;
+    uint64 last_seen = 5;
+    string status = 6;
+}
+
+message ClusterAddr {
+    string ver = 1;
+    // corresponds to kubeconfig clusters.cluster.server field (and if multiple clusters are in the kubeconfig and we want to import all of them)
+    string url = 2;
+    // ms since epoch
+    uint64 last_contact = 3;
+    // ns of latency on response
+    uint64 latency = 4;
+}
+
+message ClusterDeletedMarker {
+    string cluster_uuid = 1;
+    string vc_name = 2;
+    uint64 deleted_at = 3;
+}

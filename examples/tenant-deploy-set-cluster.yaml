@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+    tenantName: testtenant3
+    name: md4-multiyaml
+spec:
+    # deploy on all clusters this tenant can access
+    # clusterSpec:
+    #     clusters:
+    #         - name: cluster4
+    # # # use one virtual cluster per cluster
+    # vcSpec:
+    #     virtual_clusters:
+    #         #    perCluster: 1
+    #         - name: vc-testtenant3-4
+    name: md4-multiyaml
+    deploy:
+        - name: deploy-multi-yaml3
+          # cluster: testapply
+          virtualCluster:
+              # - name: vc-a
+              #   cluster_name: cluster3
+              - name: vc-b
+                clusterName: cluster4
+              - name: vc-b
+                clusterUuid: aac1b2d3e4-5c6d-7e8f-9a0b-1c2d3e4f5c6d
+                # cluster_uuid: aac1b2d3e4-5c6d-7e8f-9a0b-1c2d3e4f5c6d
+          k8s: |
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: example-config3
+              data:
+                # A simple key/value pair
+                myconfig: "Hello from ConfigMap!"
+              ---
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                  name: hello-world-test-multi-configmap3
+              spec:
+                  replicas: 1
+                  selector:
+                      matchLabels:
+                          app: hello-world
+                  template:
+                      metadata:
+                          labels:
+                              app: hello-world
+                      spec:
+                          containers:
+                              - name: hello-world
+                                image: busybox
+                                command:
+                                    [
+                                        "sh",
+                                        "-c",
+                                        "while true; do \
+                                        echo 'Hello, World!'; \
+                                        if nslookup www.google.com; then \
+                                        echo 'DNS is working ($MYCONFIG)'; \
+                                        else \
+                                        echo 'DNS test failed ($MYCONFIG)'; \
+                                        fi; \
+                                        sleep 5; \
+                                        done",
+                                    ]
+                                env:
+                                - name: MYCONFIG
+                                  valueFrom:
+                                    configMapKeyRef:
+                                      name: example-config  # Referencing our ConfigMap
+                                      key: myconfig        # The key within the ConfigMap
+    # - name: meta-deploy-2-all-clusters
+    #   k8s:
+    #     apiVersion: apps/v1
+    #     kind: Deployment
+    #     metadata:
+    #       name: deployment-two
+    #       namespace: default
+    #     spec:
+    #       replicas: 2
+    #       selector:
+    #         matchLabels:
+    #           app: app-two
+    #       template:
+    #         metadata:
+    #           labels:
+    #             app: app-two
+    #         spec:
+    #           containers:
+    #           - name: container-two
+    #             image: httpd:latest
+    #             ports:
+    #             - containerPort: 80

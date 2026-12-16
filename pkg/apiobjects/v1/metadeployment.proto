@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+import "tagger/tagger.proto";
+import "pkg/apiobjects/v1/vc.proto";
+import "buf/validate/validate.proto";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+message MetaDeployment {
+    string apiver = 1;
+    string uuid = 2;
+    int64 created = 3;
+    int64 updated = 4;
+    // deployment version increments every time the deployment is updated
+    int64 version = 5;
+    // just a name - if the deployment is reapplied on the same name, the uuid stays the same but
+    // the deployment version increments
+    string name = 6
+        [
+            (buf.validate.field).string.max_len = 63,
+            (buf.validate.field).string.pattern = "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$"
+        ];
+    ClusterMDSpec clusters = 7;
+    VCMDSpec virtualClusters = 8;
+    // the deployment as YAML
+    // the keys is the name of the k8s deployment
+    map <string, K8sDeployment> deployments = 9;
+    // an optional description of the deployment
+    string description = 10;
+    int64 failures = 11;
+    int64 lastFailure = 12;
+    string status = 13;
+    string  tenantUuid  = 14;
+}
+
+// MetaDeploymentFilter is used by the ListMetaDeployments RPC (ListMDRequest) to filter
+// which MetaDeployments are returned. It supports multi-value (repeated) exact match filters.
+// NOTE: This is NOT the same as apispec/metadeployment.MetaDeploymentFilter, which is used
+// by the GetPods RPC and supports single-value exact match and regex-based matching.
+message MetaDeploymentFilter {
+    // by one or more cluster names
+    repeated string byClusterName = 1;
+    // by one or more tenant names
+    repeated string byTenantName = 2;
+    // by one or more virtual cluster names
+    repeated string byVCName = 3;
+    // by the name of the deployment
+    repeated string byDeploymentName = 4;
+    // by deployment ID
+    repeated string byDeploymentId = 5;
+    //by tenant ID
+    repeated string byTenantUUID = 6;
+}
+
+message K8sDeployment {
+    // the name of the deployment
+    string name = 1;
+    // the deployment as YAML - may be a multi-part YAML document
+    string deploymentTxt = 2;
+    // the latest version of the deployment
+    // as stored in the database
+    int64 version = 3;
+    // the timestamp of the deployment
+    int64 timestamp = 4;
+    repeated ClusterId clusters = 5;
+    // // will allow for per cluster variation (not supported yet)
+    // string cluster = 5;
+    // // will allow for per virtual cluster variation (not supported yet)
+    // string virtual_cluster = 6;
+    repeated VCId virtualClusters = 6;
+    // the status of the deployment: 'deployed', 'failed', 'pending'
+    string status = 7;
+    // the latest version which is currently deployed
+    int64 deployedVersion = 8;
+    // last check time
+    int64 lastCheck = 9;
+    // this is a map (really a set) of the objects which are associated TrackedK8SObj objects.
+    // the map key is the global index name to a TrackedK8SObj object (which can be looked up directly in the db)
+    // and is created with EncodeTrackK8sGlobalIndexName
+    map<string, bool> tracking = 10;
+}
+
+// an ID message to handle referencing VC or clusters
+// by either unique name or UUID
+message ClusterId {
+    string name = 1;
+    string uuid = 2;
+    option (buf.validate.message).cel = {
+        id: "name_requires_uuid"
+        message: "name or uuid must be specified"
+        expression: "has(this.name) || has(this.uuid)"
+    };
+}
+
+// Cluster MetaDeployment Spec
+message ClusterMDSpec {
+    // a string which support certain values: 'all', 'any'
+    string deployOn = 1 [
+        (tagger.tags) = 'yaml:"deployOn,omitempty"'
+    ];
+    // sepcific called out cluster names
+    repeated ClusterId clusters = 2 [
+         (tagger.tags) = "yaml:\"clusters,omitempty\" json:\"clusters,omitempty\""
+    ];
+    // do NOT deploy on clusters with these names
+    repeated ClusterId clustersExclude = 3 [
+        (tagger.tags) = "yaml:\"clustersExclude,omitempty\" json:\"clustersExclude,omitempty\""
+    ];
+}
+
+// Virtual Cluster MetaDeployment Spec
+message VCMDSpec {
+    // a string which support certain values: '1', 'all'
+    string perCluster = 1 [
+          (tagger.tags) = 'yaml:"perCluster,omitempty"'
+    ];
+    // specific called out VC names
+    repeated ClusterId vcs= 2 [
+        (tagger.tags) = 'yaml:"virtual_clusters,omitempty" json:"virtual_clusters,omitempty"'
+    ];
+    // exclided VC names
+    repeated ClusterId vcsExclude = 3 [
+        (tagger.tags) = 'yaml:"vcsExclude,omitempty" json:"vcsExclude,omitempty"'
+    ];
+}

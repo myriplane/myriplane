@@ -1,0 +1,35 @@
+{
+    "test1":
+    {
+        "input": {
+            "jwt": {
+                    "roles": ["root", "admin"],
+                    "tenant": "tenant1"
+                },
+                "allowed_tenants": {
+                "tenant1": true,
+                "tenant2": true
+                }        
+        },
+        "expected": {
+            "allowed": true
+        }
+    },
+    "test2":
+    {
+        "input" : {
+            "jwt": {
+                    "roles": ["user", "tenant_admin"],
+                    "tenant": "tenant1"
+                },
+                "allowed_tenants": {
+                "tenant1": true,
+                "tenant2": true
+                }
+        },
+        "expected": {
+            "allowed": false
+        }
+
+    }
+}

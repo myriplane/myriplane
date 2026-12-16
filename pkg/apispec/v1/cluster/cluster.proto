@@ -1,0 +1,334 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+
+syntax = "proto3";
+package myriplane.apispec.v1.cluster;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/cluster";
+// this is k8s member cluster <---> myriplane communications
+
+import "google/api/annotations.proto";
+import "pkg/apiobjects/v1/cluster.proto";
+import "pkg/apispec/v1/metadeployment/metadeployment.proto";
+
+// service VirtualClusterService {
+//     rpc CreateVirtualCluster(CreateVirtualClusterRequest) returns (CreateVirtualClusterResponse) {
+//         option (google.api.http) = {
+//             post: "/v1/virtualclusters/create"
+//             body: "*"
+//         };
+//     }
+//     rpc DeleteVirtualCluster(DeleteVirtualClusterRequest) returns (DeleteVirtualClusterResponse) {
+//         option (google.api.http) = {
+//             post: "/v1/virtualclusters/delete"
+//             body: "*"
+//         };
+//     }
+//     rpc GetVirtualClusterStats(GetVirtualClusterRequest) returns (GetVirtualClusterResponse) {
+//         option (google.api.http) = {
+//             post: "/v1/virtualclusters/stats"
+//             body: "*"
+//         };
+//     }
+//     // send a k8s control plane request directly to a virtual cluster
+//     rpc VirtualClusterAPIRequest(SendAPIRequestRequest) returns (SendAPIRequestResponse) {
+//         option (google.api.http) = {
+//             post: "/v1/virtualclusters/api"
+//             body: "*"
+//         };
+//     }
+//     rpc VirtualClusterUpdates(stream VirtualClusterUpdateRequest) returns (stream VirtualClusterUpdateResponse) {
+//         option (google.api.http) = {
+//             post: "/v1/virtualclusters/updates"
+//             body: "*"
+//         };
+//     }
+// }
+
+service ClusterService {
+    rpc ClusterImport(ImportClusterRequest) returns (ImportClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/import"
+            body: "*"
+        };
+    }
+
+    rpc ListClusters(ListClustersRequest) returns (ListClustersResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/list"
+            body: "*"
+        };
+    }
+
+    rpc ModifyCluster(ModifyClusterRequest) returns (ModifyClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/modify"
+            body: "*"
+        };
+    }
+
+    rpc CreateCluster(CreateClusterRequest) returns (CreateClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/create"
+            body: "*"
+        };
+    }
+    rpc DeleteCluster(DeleteClusterRequest) returns (DeleteClusterResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/delete"
+            body: "*"
+        };
+    }
+    rpc AddClusterNode(AddClusterNodeRequest) returns (AddClusterNodeResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/node/add"
+            body: "*"
+        };
+    }
+    rpc RemoveClusterNode(RemoveClusterNodeRequest) returns (RemoveClusterNodeResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/node/remove"
+            body: "*"
+        };
+    }
+    rpc AddClusterEdgeNode(AddClusterEdgeNodeRequest) returns (AddClusterEdgeNodeResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/edge/add"
+            body: "*"
+        };
+    }
+    rpc RemoveClusterEdgeNode(RemoveClusterEdgeNodeRequest) returns (RemoveClusterEdgeNodeResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/edge/remove"
+            body: "*"
+        };
+    }
+    rpc CreateNetworkLayer(CreateNetworkLayerRequest) returns (CreateNetworkLayerResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/netlayer/create"
+            body: "*"
+        };
+    }
+    rpc DeleteNetworkLayer(DeleteNetworkLayerRequest) returns (DeleteNetworkLayerResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/netlayer/delete"
+            body: "*"
+        };
+    }
+    rpc ClusterUpdates(stream ClusterUpdateRequest) returns (stream ClusterUpdateResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/clusters/updates"
+            body: "*"
+        };
+    }
+}
+
+// message VirtualClusterUpdateRequest {
+//     string cluster_id = 1;
+//     string update_type = 2; // e.g. "node_added", "node_removed", "network_layer_added", "network_layer_removed"
+//     string update_data = 3; // JSON or other format for the update data
+// }
+
+// message VirtualClusterUpdateResponse {
+//     string status = 1;
+// }
+
+// // Request and response messages for VirtualClusterService
+// message CreateVirtualClusterRequest {
+//     string name = 1;
+//     string config = 2; // JSON or YAML configuration for the virtual cluster
+// }
+
+// message CreateVirtualClusterResponse {
+//     string cluster_id = 1;
+//     string status = 2;
+// }
+
+// message DeleteVirtualClusterRequest {
+//     string cluster_id = 1;
+// }
+
+// message DeleteVirtualClusterResponse {
+//     string status = 1;
+// }
+
+// message GetVirtualClusterRequest {
+//     string cluster_id = 1;
+// }
+
+// message GetVirtualClusterResponse {
+//     string cluster_id = 1;
+//     string status = 2;
+//     string metrics = 3; // JSON or other format for metrics
+// }
+
+message SendAPIRequestRequest {
+    string cluster_id = 1;
+    string api_request = 2; // Serialized k8s API request
+}
+
+message SendAPIRequestResponse {
+    string api_response = 1; // Serialized k8s API response
+}
+
+message NewClusterNetworkOptions {
+    optional string NodeSubnetRange = 1;
+}
+
+message ImportClusterRequest {
+    // corresponds to kubeconifg clusters.cluster.server field (and if multiple clusters are in the kubeconfig and we want to import all of them)
+    // for instance if the cluster is multi-master and has two API servers they would go here. The first host in the slice is assumed to be
+    // the preferred host for the cluster with the others being fallbacks
+    repeated string urls = 1;
+    // corresponds to kubeconfig clusters.cluster.certificate-authority-data field
+    bytes ca_data = 2;
+    bytes cert_data = 3;
+    // corresponds to kubeconfig users.user.client-key-data field
+    bytes key_data = 4;
+    // corresponds to kubeconfig users.user.token field
+    string bearer_token = 5;
+    // the name of the cluster - this is the name field in the kubeconfig or an override name which is provided by the user
+    string cluster_name = 6;
+    // corresponds to kubeconfig clusters.cluster.insecure-skip-tls-verify field
+    // either a bearer token or a client key and cert must be provided
+    bool insecure_skip_tls_verify = 7;
+    // if true, myriplane will not attempt to successfully connect to the cluster before importing it
+    bool dont_verify_connectivity = 8;
+    // overwrite the cluster (given the stated uuid or name) configuration with the provided configuration
+    // the identity of the cluster to overwrite - this is the uuid or name of the cluster
+    string overwrite_identity = 9;
+    // the debug level for the request. If greater than 0 extra info will be printed to the transcript
+    int32 debug_level = 10;
+}
+
+message ImportClusterResponse {
+    string status = 1;
+    // the ID of the imported cluster inside myriplane. This is a way to refer to the cluster in myriplane
+    string cluster_id = 2;
+    // the deferred request ID for the import - using this someone can query the status of the import
+    string req_id = 3;
+}
+
+message ListClustersRequest {
+    // unimplemented
+    string search_by_fqdn = 1;
+    // unimplemented
+    string search_by_ip = 2;
+    // unimplemented
+    string search_by_name = 3;
+    // includes node and other information - the response will be much larger
+    bool wide = 4;
+    //filtering based on tenant
+    repeated myriplane.v1.metadeployment.TenantFilter tenant_filters = 5;    
+}
+
+message ListClustersResponse {
+    string status = 1;
+    repeated myriplane.v1.apiobjects.Cluster clusters = 2;
+}
+
+message ModifyClusterRequest {
+    string cluster_id = 1;
+    myriplane.v1.apiobjects.Cluster cluster = 2;
+}
+
+message ModifyClusterResponse {
+    string status = 1;
+    // the ID of the modified cluster inside myriplane. This is a way to refer to the cluster in myriplane
+    string cluster_id = 2;
+}
+// Request and response messages for ClusterService
+message CreateClusterRequest {
+    string name = 1;
+    // JSON or YAML configuration for the cluster
+    string config = 2;
+    // if true, only create the cluster template, don't actually create the cluster
+    bool template_only = 3;
+    // optional network options
+    optional NewClusterNetworkOptions options = 4;
+}
+
+message CreateClusterResponse {
+    string cluster_id = 1;
+    string status = 2;
+    // this is returned if a template was requested - this will generate a 'ClusterConfiguration' object in YAML
+    // for use in creating the actual cluster
+    optional string cluster_config_object = 3;
+}
+
+message DeleteClusterRequest {
+    string cluster_id = 1;
+    bool force = 2;
+}
+
+message DeleteClusterResponse {
+    string status = 1;
+}
+
+message AddClusterNodeRequest {
+    string cluster_id = 1;
+    string node_config = 2; // JSON or YAML configuration for the node
+}
+
+message AddClusterNodeResponse {
+    string node_id = 1;
+    string status = 2;
+}
+
+message RemoveClusterNodeRequest {
+    string cluster_id = 1;
+    string node_id = 2;
+}
+
+message RemoveClusterNodeResponse {
+    string status = 1;
+}
+
+message AddClusterEdgeNodeRequest {
+    string cluster_id = 1;
+    string edge_node_config = 2; // JSON or YAML configuration for the edge node
+}
+
+message AddClusterEdgeNodeResponse {
+    string edge_node_id = 1;
+    string status = 2;
+}
+
+message RemoveClusterEdgeNodeRequest {
+    string cluster_id = 1;
+    string edge_node_id = 2;
+}
+
+message RemoveClusterEdgeNodeResponse {
+    string status = 1;
+}
+
+message CreateNetworkLayerRequest {
+    string cluster_id = 1;
+    string network_config = 2; // JSON or YAML configuration for the network layer
+}
+
+message CreateNetworkLayerResponse {
+    string network_id = 1;
+    string status = 2;
+}
+
+message DeleteNetworkLayerRequest {
+    string cluster_id = 1;
+    string network_id = 2;
+}
+
+message DeleteNetworkLayerResponse {
+    string status = 1;
+}
+
+message ClusterUpdateRequest {
+    string cluster_id = 1;
+    string update_type = 2; // e.g. "node_added", "node_removed", "network_layer_added", "network_layer_removed"
+    string update_data = 3; // JSON or other format for the update data
+}
+
+message ClusterUpdateResponse {
+    string status = 1;
+}

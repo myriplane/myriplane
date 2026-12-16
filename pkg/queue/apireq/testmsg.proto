@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+option go_package = "github.com/myriplane/pkg/queue/apireq";
+
+message TestMsg {
+    string name = 1;
+    string value = 2;
+}
+
+
+

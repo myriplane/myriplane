@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.common;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/common";
+
+message MyriError {
+    uint32 code = 1;
+    string errmsg = 2;
+    repeated string details = 3;
+    optional string tenant_id = 4;
+    optional string cluster_id = 5;
+}

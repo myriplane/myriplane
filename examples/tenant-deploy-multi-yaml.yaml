@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+    tenantName: testtenant3
+    name: md1-multiyaml
+spec:
+    clusterSpec:
+        clusters:
+            - name: cluster4
+    vcSpec:
+        virtual_clusters:
+            - name: vc-testtenant3-4
+    name: md-multiyaml
+    deploy:
+        - name: deploy-multi-yaml
+          k8s: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                  name: hello-world-test-wrang1
+              spec:
+                  replicas: 1
+                  selector:
+                      matchLabels:
+                          app: hello-world
+                  template:
+                      metadata:
+                          labels:
+                              app: hello-world
+                      spec:
+                          containers:
+                              - name: hello-world
+                                image: busybox
+                                command:
+                                    [
+                                        "sh",
+                                        "-c",
+                                        "while true; do \
+                                        echo 'Hello, World!'; \
+                                        if nslookup www.google.com; then \
+                                        echo 'DNS is working'; \
+                                        else \
+                                        echo 'DNS test failed'; \
+                                        fi; \
+                                        sleep 5; \
+                                        done",
+                                    ]
+                                    # [
+                                    #     "sh",
+                                    #     "-c",
+                                    #     'while true; do echo "Hello, World!"; sleep 5; done',
+                                    # ]
+    # - name: meta-deploy-2-all-clusters
+    #   k8s:
+    #     apiVersion: apps/v1
+    #     kind: Deployment
+    #     metadata:
+    #       name: deployment-two
+    #       namespace: default
+    #     spec:
+    #       replicas: 2
+    #       selector:
+    #         matchLabels:
+    #           app: app-two
+    #       template:
+    #         metadata:
+    #           labels:
+    #             app: app-two
+    #         spec:
+    #           containers:
+    #           - name: container-two
+    #             image: httpd:latest
+    #             ports:
+    #             - containerPort: 80

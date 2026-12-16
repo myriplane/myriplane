@@ -1,0 +1,25 @@
+registry-data/
+*.tar
+*.tar.gz
+
+# Local build artifacts / caches that can get huge
+.git/
+.bin/
+.external/
+coverage/
+coverage.html
+
+# Binaries and logs
+myriplane
+myrictl
+myriagent
+myriplane-logs*.txt
+myriplane-logs*.log
+debug-*.log
+*.log
+
+# Local env folders
+kubeconfigs/
+kubeconigs/
+kubeconigs*/
+

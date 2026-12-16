@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+FROM alpine:3.24.2
+RUN apk --no-cache upgrade \
+    && apk --no-cache add ca-certificates libc6-compat \
+    && addgroup -S myriplane \
+    && adduser -S -G myriplane -h /home/myriplane myriplane
+WORKDIR /work/app
+COPY ./myrictl /usr/local/bin
+COPY ./myriplane /work/app
+COPY --chown=myriplane:myriplane ./myrictl.yaml /home/myriplane/.myri/myrictl.yaml
+COPY --chown=myriplane:myriplane ./registry-data /work/app/registry-data
+COPY ./LICENSE /usr/share/licenses/myriplane/LICENSE
+COPY ./NOTICE /usr/share/licenses/myriplane/NOTICE
+COPY ./third_party /usr/share/licenses/myriplane/third_party
+USER myriplane
+ENTRYPOINT [ "/work/app/myriplane" ]

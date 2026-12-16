@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.auth;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/auth";
+// this is k8s member cluster <---> myriplane communications
+import "google/api/annotations.proto";
+import "pkg/server/authware/proto/annotations.proto";
+import "myriplane/auth/permission.proto";
+import "pkg/apiobjects/v1/user.proto";
+//
+service AuthService {
+    // this is the first API in a three-step process for login for a OpenID Connect user
+    // (1) the first step is to return a URL to the user which they can use to login
+    // (2) the URL will be one myriplane serves, and will redirect to the OpenID Connect provider
+    // once the user has logged in, they will be redirected back to myriplane
+    // (3) and be provided a unique code which can be used to get a JWT token
+    rpc LoginOIDC(LoginOIDCRequest) returns (LoginOIDCResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/oidc"
+            body: "*"
+        };
+        option (annotations.noauth) = true;
+    }
+    // This is step 3 in the three-step process for login for a OpenID Connect user
+    // See LoginOIDC() for more details
+    rpc LoginWithCode(LoginWithCodeRequest) returns (LoginWithCodeResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/code"
+            body: "*"
+        };
+        option (annotations.noauth) = true;
+    }
+
+    // this alternate API applies to a provide which supports logging in
+    // with a secret - this is used for providers like Keycloak which support
+    rpc LoginWithSecret(LoginWithSecretRequest) returns (LoginWithSecretResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/secret"
+            body: "*"
+        };
+        option (annotations.noauth) = true;
+    }
+
+    // This is a login for the "myriplane admin" user - which is a user with special privileges
+    // and who's credential is stored internally in myriplane
+    rpc LoginAdmin(LoginAdminRequest) returns (LoginAdminResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/admin"
+            body: "*"
+        };
+        option (annotations.noauth) = true;
+    }
+
+    rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/users/list"
+            body: "*"
+        };
+        option (myriplane.auth.permission) = {
+            needs: ["superadmin.user.list"]
+        };
+    }
+
+    rpc PatchUser(PatchUserRequest) returns (PatchUserResponse) {
+        option (google.api.http) = {
+            patch: "/api/v1/auth/user"
+            body: "*"
+        };
+        option (myriplane.auth.permission) = {
+            needs: ["superadmin.user.modify"]
+        };
+    }
+
+    rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/user/delete"
+            body: "*"
+        };
+        option (myriplane.auth.permission) = {
+            needs: ["superadmin.user.delete"]
+        };
+    }
+
+    rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/users"
+            body: "*"
+        };
+        option (myriplane.auth.permission) = {
+            needs: ["superadmin.user.create"]
+        };
+    }
+
+    // GetMyPermissions returns the effective permissions for the current authenticated user.
+    // Any authenticated user can call this to see their own permissions.
+    rpc GetMyPermissions(GetMyPermissionsRequest) returns (GetMyPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/auth/me/permissions"
+        };
+        // No permission requirement - any authenticated user can see their own permissions
+    }
+
+
+
+    // NOTE: Nedd the "AsTenant" variants here
+
+}
+
+message DeleteUserRequest {
+    string identity = 1;
+    string authprovider = 2;
+    optional string email = 3;
+}
+
+message DeleteUserResponse {
+    string status = 1;
+    optional string error = 2;
+}
+
+message PatchUserRequest {
+    string identity = 1;
+    myriplane.v1.apiobjects.User user = 2;
+    bool createIfNotExists = 3;
+    // PATCH should remove these roles from the user
+    map<string, int64> remove_roles = 4;
+    // PATCH should remove these tenant roles from the user
+    map<string, myriplane.v1.apiobjects.RoleMap> remove_tenant_roles = 5;
+}
+
+message PatchUserResponse {
+    string status = 1;
+    optional string error = 2;
+    myriplane.v1.apiobjects.User user = 3;
+}
+
+message CreateUserRequest {
+    myriplane.v1.apiobjects.User user = 1;
+}
+
+message CreateUserResponse {
+    string status = 1;
+    optional string error = 2;
+    myriplane.v1.apiobjects.User user = 3;
+}
+
+message ListUsersRequest {
+    string filter = 1;
+}
+
+message ListUsersResponse {
+    repeated myriplane.v1.apiobjects.User users = 1;
+}
+
+message LoginWithCodeRequest {
+    // a code (string) which is provided by myriplane to user in their browser
+    // after logging in with the OpenID Connect provider
+    string code = 1;
+    // the same random string which was provided in the LoginOIDC() call
+    string onetimetoken = 2;
+    // provider name - this is used to determine which provider to use
+    // if not provided, the default provider will be used
+    string provider = 3;
+}
+
+message LoginWithCodeResponse {
+    // the JWT token which can be used to access the API
+    string token = 1;
+    optional string error = 2;
+    // the provider name which was used to login
+    string provider = 3;
+    // if provided - the provider will look to see if the user has access to the
+    // the Tenant referenced by tenant ID
+    optional string tenantId = 4;
+}
+
+message LoginWithSecretRequest {
+    string identity = 1;
+    string secret = 2;
+    // provider name - this is used to determine which provider to use
+    // if not provided, the default provider will be used
+    string provider = 3;
+    // if provided - the provider will look to see if the user has access to the
+    // the Tenant referenced by tenant ID
+    optional string tenantId = 4;
+    // an optiona 'client ID' which can be used to diferentiate users / groups
+    // in keycloak and other providers
+    optional string clientId = 5;
+}
+
+message LoginWithSecretResponse {
+    string token = 1;
+    optional string error = 2;
+    // the provider name which was used to login. The name is a unique string identifyig the provider
+    string provider = 3;
+    // the well-known type of provider
+    string providertype = 4;
+    // the username as provided by the provider
+    string username = 5;
+    // the email as provided by the provider (optional)
+    string email = 6;
+}
+
+message LoginOIDCRequest {
+    // the username of the user - this must match the username in the OpenID Connect provider
+    string username = 1;
+    // a random string which is provided by the client - it merely needs to be unique and login enough (32 chars)
+    // it will be used again in the LoginWithCode() call
+    string onetimetoken = 2;
+}
+
+message LoginOIDCResponse {
+    // the URL to redirect the user to complete the login process
+    string url = 1;
+    // instructions to the user on how to complete the login process
+    string instructions = 2;
+    optional string error = 3;
+}
+
+message LoginAdminRequest {
+    string username = 1;
+    string hash = 2;
+}
+
+message LoginAdminResponse {
+    string admintoken = 1;
+    optional string error = 2;
+}
+
+// GetMyPermissions request - no fields needed, uses JWT identity
+message GetMyPermissionsRequest {
+    // No fields needed - user identity is from JWT token
+}
+
+message GetMyPermissionsResponse {
+    // All allow permissions (from roles, groups, direct grants)
+    repeated string allow_permissions = 1;
+    // All deny permissions
+    repeated string deny_permissions = 2;
+    // Breakdown by source (for debugging/audit)
+    repeated PermissionSourceInfo permission_sources = 3;
+}
+
+// PermissionSourceInfo tracks where a permission came from
+message PermissionSourceInfo {
+    // The resolved permission string
+    string permission = 1;
+    // Source type: "role", "group", "direct"
+    string source_type = 2;
+    // Role name, group name, or "direct_grant"
+    string source_name = 3;
+    // Scope: "system", "tenant:uuid"
+    string scope = 4;
+    // Whether this is a deny permission
+    bool is_deny = 5;
+}

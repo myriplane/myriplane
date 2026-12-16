@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.internal;
+
+option go_package = "github.com/myriplane/pkg/internalapispec/v1/agentctl";
+
+service AgentControlService {
+    rpc Status(StatusRequest) returns (StatusResponse);
+    rpc Register(RegisterRequest) returns (RegisterResponse);
+    rpc HeartBeat(HeartBeatRequest) returns (HeartBeatResponse);
+    // Bidirectional streaming channel for control messages and tasks
+    rpc TaskChannel(stream StreamMessage) returns (stream StreamMessage);
+}
+
+// Sent by myriagent to myriplane 
+message StatusRequest {
+    int64 uptime = 1; // uptime in nanoseconds since start
+    string instance_id = 2; // instance id
+    repeated string errors = 3; // errors from myriagent
+    repeated AgentActionResponse action_responses = 4; // actions from myriplane to myrigent
+  
+}
+
+// response from myriplane to myriagent
+// this is used to by myriagent to check if myriplane is running and if it is, to get the status of myriplane 
+// its like a 'ping' to myriplane to see if it is running.
+message StatusResponse {
+    string status = 1;
+    repeated AgentActionRequest actions = 2; // actions from myriplane to myrigent
+  
+}
+
+// Lightweight heartbeat for connectivity check
+message HeartBeatRequest {
+    string instance_id = 1;
+    int64 timestamp = 2;
+    string myriagent_id =3;
+}
+
+message HeartBeatResponse {
+    string status = 1;
+    int64 server_timestamp = 2;
+    string message = 3; // optional message
+}
+
+// this register API is called when myrigent starts. 
+// Myrigent is identified by its myrigent_id which is encoded in its certificate.
+message RegisterRequest {
+    string myri_id = 1; // myri id
+    string instance_id = 2; // unique instance identifier
+    map<string, string> metadata = 3; // additional registration metadata
+}
+
+message RegisterResponse {
+    // every instance of myriagent connecting gets a unique token back. This token will be used identify itself 
+    // from different instance of myriagent running in the same cluster. For now, only one instance of myriagent
+    // per cluster will be suppored. Myriplane will automatically disconnect any others.
+    string registration_token = 1; // registration token
+    string status = 3;
+}
+
+// Bidirectional streaming messages
+message PrintTaskRequest {
+    string task_id = 1;  // unique task identifier for correlation
+    string tenant = 2;   // target tenant name/id
+    string message = 3;  // message to print on agent side
+}
+
+// Modify Virtual Cluster Network Policy
+message ModifyVCNPRequest{
+    string task_id = 1 ;
+    string vc_name =2 ;
+    string vc_namespace =3;
+    string newPolicy =4 ;
+    bool restrict_tenant_traffic = 5; // if true, add ingress label to restrict tenant traffic
+    string tenant_name = 6;  // tenant name for the VC
+    string vc_id =7;
+}
+
+message TaskAck {
+    string task_id = 1;  // correlates to PrintTaskRequest.task_id
+    string status = 2;   // e.g., "ok", "error"
+    string details = 3;  // optional details
+}
+
+message Ping {
+    int64 ts = 1; // unix nano timestamp
+}
+
+message Pong {
+    int64 ts = 1; // echo of ping timestamp or server time
+}
+
+// Optional initial info an agent may send on stream open
+message RegisterInfo {
+    string instance_id = 1;
+    repeated string tenants = 2; // tenants handled by this agent (optional)
+}
+
+message StreamMessage {
+    string myri_id =1;
+    oneof msg {
+        PrintTaskRequest print_task = 2;
+        TaskAck task_ack = 3;
+        Ping ping = 4;
+        Pong pong = 5;
+        RegisterInfo register = 6;
+        ModifyVCNPRequest modify_vcn_task =7;
+
+    }
+}
+
+// these are requests from myriplane to myrigent to do something. They will ride back in the StatusResponse.
+message AgentActionRequest {
+    string action = 1; // action to perform
+}
+
+message AgentActionResponse {
+    string status = 1;
+}
+

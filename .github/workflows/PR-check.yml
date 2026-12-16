@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+name: PR-checks
+on: 
+  push:
+    # Don't run if only the .md -file is changed
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+# This allows a subsequently queued workflow run to interrupt previous runs
+concurrency:
+  group: myriplane-PR-'${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  go-vet:
+    strategy:
+      matrix:
+        golang-ver: ["1.25.0"]
+    runs-on: ${{ vars.PR_RUNNER }}
+    steps:
+    - name: Fix ownership before checkout
+      run: sudo chown -R $(id -u):$(id -g) $GITHUB_WORKSPACE
+    - name: Check out code
+      uses: actions/checkout@v4
+    - name: Set up golang
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ matrix.golang-ver }}
+    - run: go version
+    - name: Run go vet
+      run: go vet ./...
+
+  golangci:
+    strategy:
+      matrix:
+        golang-ver: ["1.25.0"]
+    runs-on: ${{ vars.GOLANGLINT_RUNNER }}
+    steps:
+      - name: Fix ownership before checkout
+        run: sudo chown -R $(id -u):$(id -g) $GITHUB_WORKSPACE
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.golang-ver }}
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.5.0
+          args: --timeout=15m

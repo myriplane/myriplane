@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+// The Workflow concept allow complex, multi-step operations to be defined and executed
+// at scale across multiple myriplane nodes, with each node
+
+// The two actors at play here are the Workflow Stepper (a function provided by the Workflow)
+// and the Workflow Runner (a Controller internal to myriplane)
+message WorkflowRun {
+    // the API version
+    string apiver = 1;
+    // the workflow-run id - provided by the Runner
+    string uuid = 2;
+    // string identifying the well-known workkflow this is following - set by the Runner
+    string workflow = 3;
+    // workflow type (not used yet) - default is "" which is internal
+    string type = 4;
+    // the data and fields set by the Stepper function
+    StepperData stepper_dat = 5;
+    // last touch (last tie we unsuccessfully / successfully made a step) - update by the Runner
+    int64 last_touch = 6;
+    // date this run was created (not the start time) - updated by the Runner
+    int64 created = 7;
+    // step_retry_count is the number of times we have retried the current step we are one - updated by the Runner
+    int32 step_retry_count = 8;
+    // the owner of the workflow if applicable - tenant id - set by the Runner
+    string tenant_owner = 9;
+    // error info
+    // Set by the Runner - this is the last error that occurred in string format
+    // Often this is the stringifed error that was returned by the Stepper function
+    string last_error = 10;
+    // the status of the workflow - uses well known values of the enum
+    // This is updated by the Runner, and is how the Runner knows what to do with the workflow next
+    WorkflowRunStatus status = 11;
+    // elapsed time in nanoseconds during the actual run (not during waits)
+    // updated by the Runner
+    int64 work_time = 12;
+    // total steps taken - tracked by the Runner
+    int32 total_steps = 13;
+    // if not empty, this is the id of the deferred request which generated this workflow
+    // and can be looked up using the apireqqueue.
+    // during any turn of the Workflow Stepper the deferred response is passed into the Stepper function
+    string deferred_request_id = 14;
+}
+
+message StepperData {
+    // workflow step - is a number the specific Workflow stepper will understand
+    // the first step is always 0. It is up to the Workflow Stepper to update this value. Steps can be skipped.
+    int32 step = 1;
+    // will be set by the stepper on first step - this is the number of the last step of the workflow run
+    // this is used to provide feedback to the end user about progress
+    int32 final_step = 2;
+    // any data needed by this workflow run - normally encoded as json or gob, but entirely up to the workflow itself
+    // set by the Stepper - and internal to the Stepper / Workflow
+    bytes data = 3;
+    // details of status - any string
+    // updated by the Stepper.
+    // If an error occurred, this is the detailed portion of the error message or a root cause
+    string status_details = 4;
+}
+
+// Separate the items given to the Stepper into a different message?
+
+
+enum WorkflowRunStatus {
+    // the workflow is waiting to be started, and is waiting to be picked up by a workflow runner controller
+    STARTING = 0;
+    // the workflow is currently running with a workflow runner controller
+    // (and should not be picked up by another controller)
+    RUNNING = 1;
+    // the worlflow is waiting to be picked up by a workflow runner controller
+    WAITING = 2;
+    // the workflow has failed
+    FAILED = 8;
+    // the workflow is completed. This state should be set by the Stepper on last step completion
+    COMPLETED = 16;
+}
+
+
+// TODO - add custom workflow capability (code is WASM, or something else)
+// message Workflow {
+//
+// }

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+grpc:
+    internal_ca: "/certs/internal-ca/tls.crt"
+    internal_ca_key: "/certs/internal-ca/tls.key"
+tls_cert: "/certs/myriplane-server/tls.crt"
+tls_key: "/certs/myriplane-server/tls.key"
+issuer_root_ca: "/certs/myriplane-server/ca.crt"
+log_level: info
+etcd:
+    endpoints:
+        - https://etcd:2379
+    tls_cert: "/certs/etcd-client/tls.crt"
+    tls_key: "/certs/etcd-client/tls.key"
+    tls_ca: "/certs/etcd-client/ca.crt"
+    namespace: myriplane/
+root_user_hash: $argon2id$v=19$m=16384,t=12,p=4$9UYGNCFLrKo+AqKQI5M05g$zHWRgFWzNpqb0BDMfrQn4H22dlWJoc+gX26a2ih1wTFz+Ot/RT7iSPfqSp9ioH/j

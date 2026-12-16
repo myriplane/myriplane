@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.metadeployment;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/metadeployment";
+
+import "pkg/apiobjects/v1/metadeployment.proto";
+import "pkg/apiobjects/v1/trackedk8sobj.proto";
+import "pkg/apiobjects/v1/pod.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pkg/apiobjects/v1/tenant.proto";
+import "buf/validate/validate.proto";
+
+service MetaDeploymentService {
+    // Used to create or update a MetaDeployment.
+    rpc PatchMetaDeployment(PatchMDRequest) returns (PatchMDResponse) {
+        option (google.api.http) = {
+            patch: "/api/v1/meta"
+            body: "*"
+        };
+    }
+    //  here: post: "/api/v1/meta/delete"
+    rpc DeleteMetaDeployment(PatchMDRequest) returns (PatchMDResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/meta/delete"
+            body: "*"
+        };
+    }
+    // here: post: "/api/v1/meta/list"
+    rpc ListMetaDeployments(ListMDRequest) returns (ListMDResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/meta/list"
+            body: "*"
+        };
+    }
+    rpc GetPods(GetPodsRequest) returns (GetPodsResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/meta/pods"
+            body: "*"
+        };
+    }
+}
+
+message TenantFilter {
+    string byName = 1;
+    string byId = 2;
+    string byRegexName = 3;
+    string byRegexId = 4;
+}
+
+// MetaDeploymentFilter is used ONLY by the GetPods RPC (GetPodsRequest) to filter
+// which MetaDeployments to gather pods from. It supports single-value exact match
+// and regex-based matching.
+// NOTE: This is NOT the same as apiobjects.MetaDeploymentFilter, which is used by
+// ListMetaDeployments and supports multi-value (repeated) exact match filters.
+message MetaDeploymentFilter {
+    string byName = 1;
+    string byId = 2;
+    string byRegexName = 3;
+    string byRegexId = 4;
+    string byClusterName = 5;
+    string byRegexClusterName = 6;
+}
+
+message GetPodsRequest {
+    repeated TenantFilter tenantFilter = 1;
+    repeated MetaDeploymentFilter metaDeploymentFilter = 2;
+}
+
+message GetPodsResponse {
+    string error = 1;
+    string req_id = 2;
+}
+
+// this data is returned when the request is completed
+// so it can be retried by calling the deferred request ID (GetAPIReqStatus)
+message GetPodsResponseData {
+    string error = 1;
+    repeated myriplane.v1.apiobjects.Pod pods = 2;
+}
+
+
+message ListMDRequest {
+    // optional - if not provided, all meta deployments will be returned
+    optional myriplane.v1.apiobjects.MetaDeploymentFilter filter = 1;
+    // if true return extending information on the meta deployments
+    // including tenant information, virtual cluster information, and k8s specific deplyment information
+    optional bool wide = 2;
+}
+
+message ListMDResponse {
+    string status = 1;
+    repeated myriplane.v1.apiobjects.MetaDeployment metaDeployments = 2;
+    // if wide output is requested, this will also send back
+    // a map of all associated TrackedK8SObjs - so that each MetaDeployment
+    // can also reference the actual deployed K8s objects that are part of it.
+    // This map is TrackeK8sObj global index name to a TrackedK8SObj
+    map<string, myriplane.v1.apiobjects.TrackedK8sObj> k8sObjects = 3;
+    // if errors occur during lookuo of k8sobjects or other auxiliary data, this will be populated
+    // with these errors but will not cause the API call itself to return an error
+    repeated string nonFatalErrors = 4;
+    map<string, myriplane.v1.apiobjects.Tenant> tenants = 5;
+}
+
+
+message PatchMDRequest {
+    string options = 1;
+    myriplane.v1.apiobjects.MetaDeployment metaDeployment = 2;
+    string tenantName = 3;
+    string tenantId = 4;
+    // if a delete instead of a patch is to be done
+    bool delete = 5;
+    bool force = 6;
+    // the debug level for the request. If greater than 0 extra info will be printed to the transcript
+    optional int32 debugLevel = 7;
+    option (buf.validate.message).cel = {
+        id: "tenantName_requires_tenantId"
+        message: "tenantName or tenantId must be specified"
+        expression: "has(this.tenantName) || has(this.tenantId)"
+    };
+    option (buf.validate.message).cel = {
+        id: "required elements"
+        message: "metaDeployment Object must be specified"
+        expression: "has(this.metaDeployment)"
+    };
+}
+
+message PatchMDResponse {
+    string status = 1;
+    string uuid = 2;
+    // the deferred request ID for the patch - using this someone can query the status of the import
+    string req_id = 3;
+}

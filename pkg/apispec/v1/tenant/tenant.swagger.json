@@ -1,0 +1,603 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/tenant/tenant.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TenantService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/kubeconfigs": {
+      "get": {
+        "operationId": "TenantService_ExportTenantKubeconfigs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantExportTenantKubeconfigsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantName",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "tenantUuid",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant": {
+      "patch": {
+        "summary": "Create, update or change a tenant and assign virtual clusters and other\nresources to said tenant",
+        "operationId": "TenantService_PatchTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantPatchTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantPatchTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/create": {
+      "post": {
+        "operationId": "TenantService_CreateTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantCreateTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantCreateTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/delete": {
+      "post": {
+        "operationId": "TenantService_DeleteTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantPatchTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantPatchTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/get": {
+      "post": {
+        "operationId": "TenantService_GetTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantGetTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantGetTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/list": {
+      "post": {
+        "operationId": "TenantService_ListTenants",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantListTenantsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantListTenantsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/stats": {
+      "post": {
+        "operationId": "TenantService_GetTenantStats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantGetTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantGetTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/api/v1/tenant/update": {
+      "post": {
+        "operationId": "TenantService_UpdateTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantUpdateTenantResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantUpdateTenantRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "apiobjectsTenant": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "virtualClusters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsVCId"
+          },
+          "title": "the virtual clusters which this tenant has access to\nthe map index is the virtual cluster \"GlobalName\""
+        }
+      }
+    },
+    "apiobjectsVCId": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "inClusterNamespace": {
+          "type": "string"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "the cluster ID this virtual cluster belongs to"
+        },
+        "clusterName": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "tenantCreateTenantRequest": {
+      "type": "object",
+      "properties": {
+        "ver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "tenant": {
+          "$ref": "#/definitions/apiobjectsTenant"
+        }
+      }
+    },
+    "tenantCreateTenantResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      }
+    },
+    "tenantExportTenantKubeconfigsResponse": {
+      "type": "object",
+      "properties": {
+        "ver": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "kubeconfigs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/tenantTenantKubeconfig"
+          },
+          "title": "responds with a map of uuid of virtual cluster and the TenantKubeconfig message"
+        }
+      }
+    },
+    "tenantGetTenantRequest": {
+      "type": "object",
+      "properties": {
+        "ver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      }
+    },
+    "tenantGetTenantResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "tenant": {
+          "$ref": "#/definitions/apiobjectsTenant"
+        }
+      }
+    },
+    "tenantListTenantsRequest": {
+      "type": "object",
+      "properties": {
+        "searchByName": {
+          "type": "string"
+        }
+      }
+    },
+    "tenantListTenantsResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "tenants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsTenant"
+          }
+        }
+      }
+    },
+    "tenantPatchTenantRequest": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "string"
+        },
+        "tenant": {
+          "$ref": "#/definitions/apiobjectsTenant"
+        },
+        "virtualClusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/tenantTenantVCPatch"
+          }
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "orphanVcs": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tenantPatchTenantResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "reqId": {
+          "type": "string",
+          "title": "a deferred API request status UUID used to lookup the status of the request (if applicable) - if not deferred it is empty"
+        },
+        "tenantUuid": {
+          "type": "string",
+          "title": "the uuid of the tenant affected (if applicable and not deferred)"
+        },
+        "tenantName": {
+          "type": "string",
+          "title": "ame of the tenant affected (if applicable and not deferred)"
+        }
+      }
+    },
+    "tenantTenantKubeconfig": {
+      "type": "object",
+      "properties": {
+        "kubeconfig": {
+          "type": "string",
+          "title": "the kubeconfig as YAML"
+        },
+        "name": {
+          "type": "string",
+          "title": "the virtual cluster name this belongs to"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "the virtual cluster UUID this belongs to"
+        },
+        "tenantName": {
+          "type": "string",
+          "title": "the tenant name this belongs to"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "the cluster uuid of the VC"
+        }
+      }
+    },
+    "tenantTenantVCPatch": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "the name of the virtual cluster"
+        },
+        "id": {
+          "type": "string",
+          "title": "alternately the ID of the virtual cluster"
+        },
+        "clusterName": {
+          "type": "string",
+          "title": "the name of the cluster the VC belongs to"
+        },
+        "clusterId": {
+          "type": "string",
+          "title": "alternately the ID of cluster"
+        },
+        "clusterVersion": {
+          "type": "string",
+          "title": "if specified - this specific clusterVersion will be used\ninstead of the default one used by myriplane (mostly untested)"
+        },
+        "clusterNamespace": {
+          "type": "string",
+          "title": "where namespace to use in the holding cluster for this VC's pods"
+        },
+        "clusterDomain": {
+          "type": "string",
+          "title": "clustee domain"
+        },
+        "pkiDays": {
+          "type": "string",
+          "format": "int64",
+          "title": "expiration of certs for the VC"
+        },
+        "reapplyHooks": {
+          "type": "boolean",
+          "title": "reapply hooks even if they have already been run"
+        },
+        "pauseBeforeHooks": {
+          "type": "string",
+          "format": "int64",
+          "title": "an optional time to specify in microseconds before hooks are run (if not set will go to a default)"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "the debug level for the request. If greater than 0 extra info will be printed to the transcript"
+        }
+      }
+    },
+    "tenantUpdateTenantRequest": {
+      "type": "object",
+      "properties": {
+        "ver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      }
+    },
+    "tenantUpdateTenantResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

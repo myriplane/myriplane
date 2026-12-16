@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.version;
+option go_package = "github.com/myriplane/pkg/apispec/v1/version";
+
+import "google/api/annotations.proto";
+import "pkg/server/authware/proto/annotations.proto";
+
+service VersionService {
+  rpc Get(VersionRequest) returns (VersionResponse) {
+    option (google.api.http) = { get: "/api/v1/version" };
+    option (annotations.noauth) = true;
+  }
+}
+
+message VersionRequest {}
+
+message VersionResponse {
+  string version = 1;
+  string build_time = 2;
+  string lib_version = 3;
+}

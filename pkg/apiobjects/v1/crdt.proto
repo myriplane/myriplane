@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "buf/validate/validate.proto";
+import "pkg/apiobjects/v1/tenant.proto";
+
+// HLCTimestamp represents a Hybrid Logical Clock timestamp
+// combining wall clock time with a logical counter for causal ordering
+message HLCTimestamp {
+    int64 wall_time_ns = 1;    // Physical wall clock time in nanoseconds
+    uint32 logical = 2;        // Logical counter for events at same wall_time
+    string node_id = 3;        // Node that created this timestamp
+}
+
+// CRDTMetadata contains versioning and ownership information for replicated objects
+message CRDTMetadata {
+    // Vector clock entries: map of member_uuid -> logical_timestamp
+    map<string, uint64> vclock = 1;
+
+    // Hybrid Logical Clock timestamp for total ordering
+    HLCTimestamp hlc = 2;
+
+    // Owning federation member UUID (permanent, immutable)
+    string owner_member_id = 3;
+
+    // Which member created this specific version
+    string origin_member_id = 4;
+
+    // Tombstone marker for deleted objects
+    bool tombstone = 5;
+    int64 tombstone_at_ns = 6;
+
+    // Content hash for integrity verification
+    uint64 content_hash = 7;
+}
+
+// VCLocation tracks where a Virtual Cluster is hosted across the federation
+// This is a new replicated object that provides global visibility of VC placement
+message VCLocation {
+    string apiver = 1;
+    string vc_uuid = 2;
+    string vc_name = 3
+        [
+            (buf.validate.field).string.min_len = 1,
+            (buf.validate.field).string.max_len = 63
+        ];
+    string tenant_uuid = 4;
+
+    // The federation member hosting this VC
+    string hosting_member_id = 5;
+    // The cluster UUID on that member
+    string cluster_uuid = 6;
+    // The cluster name for display purposes
+    string cluster_name = 7;
+    // Namespace within the hosting cluster
+    string in_cluster_namespace = 8;
+
+    // Status visible to other federation members
+    string status = 9;                    // ready, creating, failed, deleting
+    int64 last_status_change_ns = 10;
+
+    // Optional endpoint for direct access
+    string endpoint = 11;
+
+    // CRDT metadata for replication
+    CRDTMetadata crdt = 15;
+}
+
+// ClusterSummary contains cluster metadata visible across the federation
+// This is derived from the local Cluster object but excludes sensitive data
+message ClusterSummary {
+    string apiver = 1;
+    string cluster_uuid = 2;
+    string cluster_name = 3
+        [
+            (buf.validate.field).string.min_len = 1,
+            (buf.validate.field).string.max_len = 63
+        ];
+
+    // Which federation member owns this cluster
+    string owner_member_id = 4;
+    // Geographic region for routing decisions
+    string region = 5;
+    // Cloud provider or bare-metal
+    string provider = 6;
+
+    // Capacity and status (no auth data)
+    int32 vc_capacity = 7;                // Max VCs this cluster can host
+    int32 vc_count = 8;                   // Current VC count
+    string status = 9;                    // healthy, degraded, offline
+    int64 last_contact_ns = 10;           // Last successful contact
+
+    // Node summary (no sensitive details)
+    int32 node_count = 11;
+    int32 ready_node_count = 12;
+
+    // Timestamps
+    int64 created_at_ns = 13;
+    int64 updated_at_ns = 14;
+
+    // CRDT metadata for replication
+    CRDTMetadata crdt = 15;
+}
+
+// TenantCRDTWrapper combines a Tenant with CRDT metadata for federation replication
+message TenantCRDTWrapper {
+    Tenant tenant = 1;
+    CRDTMetadata crdt = 2;
+}

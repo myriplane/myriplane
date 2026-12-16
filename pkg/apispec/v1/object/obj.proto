@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.object;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/object";
+
+import "google/api/annotations.proto";
+//import "google/protobuf/any.proto";
+
+service ObjectService {
+    // allows retrieval of multiple objects using a query or mutiple ids
+    rpc GetObjWithOpts(GetObjectsRequest) returns (GetObjectsResponse) {
+        option (google.api.http) = {
+            post: "/v1/object"
+        };
+    }
+    // for very simple retrieval of a single object
+    rpc GetObj(GetObjRequest) returns (GetObjResponse) {
+        option (google.api.http) = {
+            get: "/v1/object/{objtype}/{objid}"
+        };
+    }
+}
+
+message GetObjRequest {
+    string objtype = 1;
+    string objid = 2;
+}
+
+message GetObjResponse {
+    bytes data = 1; // this is the raw bytes of the object - but it encoded "google.golang.org/protobuf/types/known/anypb" / google.protobuf.Any
+    bool empty = 2;
+    string error = 3;
+}
+
+message GetObjectsRequest {
+    string objtype = 1;
+    repeated string objids = 2;
+    string query = 3;
+}
+
+message respTuple {
+    bytes data = 1;
+    bool empty = 2;
+    string error = 3;
+}
+
+message GetObjectsResponse {
+    // google.protobuf.Any data = 1;
+    map<string, respTuple> multi = 1;
+}

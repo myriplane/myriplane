@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.annotations;
+
+option go_package = "github.com/myriplane/pkg/server/authware/proto";
+
+import "google/protobuf/descriptor.proto";
+
+// Define a custom option for marking endpoints as privileged
+extend google.protobuf.MethodOptions {
+  bool noauth = 50001;
+}

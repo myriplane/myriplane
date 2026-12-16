@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+package myriplane.v1.federation;
+
+option go_package = "github.com/myriplane/pkg/apispec/v1/federation";
+
+import "pkg/apiobjects/v1/federation.proto";
+import "pkg/apiobjects/v1/crdt.proto";
+import "google/api/annotations.proto";
+
+// FederationService provides APIs for managing federation membership and status.
+service FederationService {
+    // GetStatus returns the current federation status for this member.
+    rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/status"
+        };
+    }
+
+    // ListMembers returns all known federation members.
+    rpc ListMembers(ListMembersRequest) returns (ListMembersResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/members"
+        };
+    }
+
+    // GetMember returns details about a specific federation member.
+    rpc GetMember(GetMemberRequest) returns (GetMemberResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/members/{member_id}"
+        };
+    }
+
+    // JoinFederation initiates joining an existing federation.
+    rpc JoinFederation(JoinFederationRequest) returns (JoinFederationResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/federation/join"
+            body: "*"
+        };
+    }
+
+    // LeaveFederation gracefully leaves the federation.
+    rpc LeaveFederation(LeaveFederationRequest) returns (LeaveFederationResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/federation/leave"
+            body: "*"
+        };
+    }
+
+    // GetConfig returns the current federation configuration.
+    rpc GetConfig(GetConfigRequest) returns (GetConfigResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/config"
+        };
+    }
+
+    // ListVCLocations returns all known virtual cluster locations across the federation.
+    rpc ListVCLocations(ListVCLocationsRequest) returns (ListVCLocationsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/vc-locations"
+        };
+    }
+
+    // ListClusterSummaries returns summaries of all clusters across the federation.
+    rpc ListClusterSummaries(ListClusterSummariesRequest) returns (ListClusterSummariesResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/federation/clusters"
+        };
+    }
+}
+
+// GetStatusRequest requests the federation status.
+message GetStatusRequest {}
+
+// GetStatusResponse contains the federation status.
+message GetStatusResponse {
+    string status = 1;
+    string local_member_id = 2;
+    string local_member_name = 3;
+    bool is_leader = 4;
+    string leader_id = 5;
+    string leader_name = 6;
+    string raft_state = 7;
+    int32 member_count = 8;
+    int32 active_member_count = 9;
+    int32 voter_count = 10;
+    uint64 current_epoch = 11;
+    uint64 last_log_index = 12;
+    bool federation_enabled = 13;
+}
+
+// ListMembersRequest requests the list of federation members.
+message ListMembersRequest {
+    // If true, only return active members.
+    bool active_only = 1;
+}
+
+// ListMembersResponse contains the list of federation members.
+message ListMembersResponse {
+    string status = 1;
+    repeated myriplane.v1.apiobjects.FederationMember members = 2;
+}
+
+// GetMemberRequest requests details about a specific member.
+message GetMemberRequest {
+    string member_id = 1;
+}
+
+// GetMemberResponse contains the member details.
+message GetMemberResponse {
+    string status = 1;
+    myriplane.v1.apiobjects.FederationMember member = 2;
+}
+
+// JoinFederationRequest initiates joining a federation.
+message JoinFederationRequest {
+    // The HTTPS endpoint of an existing federation member to join through.
+    string bootstrap_endpoint = 1;
+    // Optional: name for this member (defaults to hostname).
+    string member_name = 2;
+    // Optional: region for this member.
+    string region = 3;
+}
+
+// JoinFederationResponse contains the join result.
+message JoinFederationResponse {
+    string status = 1;
+    string error = 2;
+    string local_member_id = 3;
+    myriplane.v1.apiobjects.FederationConfig config = 4;
+    repeated myriplane.v1.apiobjects.FederationMember members = 5;
+}
+
+// LeaveFederationRequest initiates leaving the federation.
+message LeaveFederationRequest {
+    // If true, force leave even if it may cause issues.
+    bool force = 1;
+}
+
+// LeaveFederationResponse contains the leave result.
+message LeaveFederationResponse {
+    string status = 1;
+    string error = 2;
+}
+
+// GetConfigRequest requests the federation configuration.
+message GetConfigRequest {}
+
+// GetConfigResponse contains the federation configuration.
+message GetConfigResponse {
+    string status = 1;
+    myriplane.v1.apiobjects.FederationConfig config = 2;
+}
+
+// ListVCLocationsRequest requests the list of VC locations.
+message ListVCLocationsRequest {
+    // Optional: filter by tenant UUID.
+    string tenant_uuid = 1;
+    // Optional: filter by hosting member ID.
+    string hosting_member_id = 2;
+}
+
+// ListVCLocationsResponse contains the list of VC locations.
+message ListVCLocationsResponse {
+    string status = 1;
+    repeated myriplane.v1.apiobjects.VCLocation locations = 2;
+}
+
+// ListClusterSummariesRequest requests the list of cluster summaries.
+message ListClusterSummariesRequest {
+    // Optional: filter by owner member ID.
+    string owner_member_id = 1;
+    // Optional: filter by region.
+    string region = 2;
+}
+
+// ListClusterSummariesResponse contains the list of cluster summaries.
+message ListClusterSummariesResponse {
+    string status = 1;
+    repeated myriplane.v1.apiobjects.ClusterSummary clusters = 2;
+}

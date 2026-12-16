@@ -1,0 +1,1204 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/cluster/cluster.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ClusterService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/clusters/create": {
+      "post": {
+        "operationId": "ClusterService_CreateCluster",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterCreateClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterCreateClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/delete": {
+      "post": {
+        "operationId": "ClusterService_DeleteCluster",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/edge/add": {
+      "post": {
+        "operationId": "ClusterService_AddClusterEdgeNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterAddClusterEdgeNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterAddClusterEdgeNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/edge/remove": {
+      "post": {
+        "operationId": "ClusterService_RemoveClusterEdgeNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterRemoveClusterEdgeNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterRemoveClusterEdgeNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/import": {
+      "post": {
+        "operationId": "ClusterService_ClusterImport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterImportClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterImportClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/list": {
+      "post": {
+        "operationId": "ClusterService_ListClusters",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterListClustersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterListClustersRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/modify": {
+      "post": {
+        "operationId": "ClusterService_ModifyCluster",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterModifyClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterModifyClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/netlayer/create": {
+      "post": {
+        "operationId": "ClusterService_CreateNetworkLayer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterCreateNetworkLayerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterCreateNetworkLayerRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/netlayer/delete": {
+      "post": {
+        "operationId": "ClusterService_DeleteNetworkLayer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteNetworkLayerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteNetworkLayerRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/node/add": {
+      "post": {
+        "operationId": "ClusterService_AddClusterNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterAddClusterNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterAddClusterNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/node/remove": {
+      "post": {
+        "operationId": "ClusterService_RemoveClusterNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterRemoveClusterNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterRemoveClusterNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    },
+    "/api/v1/clusters/updates": {
+      "post": {
+        "operationId": "ClusterService_ClusterUpdates",
+        "responses": {
+          "200": {
+            "description": "A successful response.(streaming responses)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/definitions/clusterClusterUpdateResponse"
+                },
+                "error": {
+                  "$ref": "#/definitions/rpcStatus"
+                }
+              },
+              "title": "Stream result of clusterClusterUpdateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": " (streaming inputs)",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterClusterUpdateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ClusterService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "apiobjectsCluster": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "caData": {
+          "type": "string",
+          "format": "byte"
+        },
+        "certData": {
+          "type": "string",
+          "format": "byte"
+        },
+        "keyData": {
+          "type": "string",
+          "format": "byte",
+          "title": "corresponds to kubeconfig users.user.client-key-data field"
+        },
+        "bearerToken": {
+          "type": "string",
+          "title": "corresponds to kubeconfig users.user.token field"
+        },
+        "insecureSkipTlsVerify": {
+          "type": "boolean",
+          "title": "corresponds to kubeconfig clusters.cluster.insecure-skip-tls-verify field\neither a bearer token or a client key and cert must be provided"
+        },
+        "addr": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterAddr"
+          }
+        },
+        "stats": {
+          "$ref": "#/definitions/apiobjectsClusterStats"
+        },
+        "vcMap": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsVCRef"
+          },
+          "title": "this is a map of all the virtual clusters in the cluster\nkey is the name of the virtual cluster\nvalue is the VCRef"
+        },
+        "nodeWide": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsNodeStatusWide"
+          },
+          "title": "list of all node wide. uid (k8s uid) is the key"
+        },
+        "node": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsNodeStatus"
+          },
+          "title": "not used d in the database, but used when responding with a non-wide node status (i.e. more info)"
+        },
+        "multitenancyStatus": {
+          "type": "string",
+          "title": "status of multitenancy: \"ok\", \"failed\", \"pending\" (i.e installing), \"unknown\" (just imported?)"
+        },
+        "tracking": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "this is a map for associated TrackedK8SObj objects. These objects\nare not apart of any virtual cluster, but are associated with the cluster.\nthe map is the global index name of the TrackedK8SObj (which can be looked up directly in the db) to\nthe local tracking name (EncodeTrackedObjectName)\nand created with EncodeTrackK8sGlobalIndexName"
+        },
+        "multitenancyStatusLastchange": {
+          "type": "string",
+          "format": "int64"
+        },
+        "multitenancyStatusTranscript": {
+          "$ref": "#/definitions/apiobjectsTranscript"
+        },
+        "deferredResponses": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsDeferredResponseList"
+          },
+          "title": "maps a well know deferred response API type (identified by a string) to a list of uuids of the API requests which are deferred"
+        }
+      }
+    },
+    "apiobjectsClusterAddr": {
+      "type": "object",
+      "properties": {
+        "ver": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "title": "corresponds to kubeconfig clusters.cluster.server field (and if multiple clusters are in the kubeconfig and we want to import all of them)"
+        },
+        "lastContact": {
+          "type": "string",
+          "format": "uint64",
+          "title": "ms since epoch"
+        },
+        "latency": {
+          "type": "string",
+          "format": "uint64",
+          "title": "ns of latency on response"
+        }
+      }
+    },
+    "apiobjectsClusterEvent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "apiobjectsClusterStats": {
+      "type": "object",
+      "properties": {
+        "latencyFromControlplane": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "latencyFromControlplaneLastHour": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "latencyFromControlplaneLastDay": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "latencyFromControlplaneLastWeek": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "latencyFromControlplaneLastMonth": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "lastContact": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "lastFailure": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureCountTotal": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureCountLastHour": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureCountLastDay": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureCountLastWeek": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureCountLastMonth": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "contactFailureEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterEvent"
+          },
+          "title": "a list of all the last contact failures (with reasons) - the number stored is a tunable"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsClusterEvent"
+          },
+          "title": "a list of all the last events - the number stored is a tunable"
+        },
+        "totalContactsEternity": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "currentStatus": {
+          "type": "string",
+          "title": "OK or ERROR with details"
+        },
+        "lastStatusChange": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "apiobjectsDeferredReqOpts": {
+      "type": "object",
+      "properties": {
+        "dontclose": {
+          "type": "boolean"
+        }
+      }
+    },
+    "apiobjectsDeferredResponseList": {
+      "type": "object",
+      "properties": {
+        "ApiReqStatusUuids": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsDeferredReqOpts"
+          },
+          "title": "each of these is an outstanding API request which is in storage, but not yet responded to\nthe bool value is unimportant, it is just a unique set of uuids"
+        }
+      }
+    },
+    "apiobjectsEntry": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string"
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "apiobjectsNodeStatus": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "internalIp": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "apiobjectsNodeStatusWide": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "internalIp": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels is a map of label-key -\u003e label-value."
+        },
+        "taints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsTaint"
+          },
+          "description": "Taints is a list of Taint objects."
+        },
+        "capacity": {
+          "$ref": "#/definitions/apiobjectsResourceList",
+          "description": "Capacity is a map of resource-name -\u003e quantity-string."
+        },
+        "allocatable": {
+          "$ref": "#/definitions/apiobjectsResourceList",
+          "description": "Allocatable is a map of resource-name -\u003e quantity-string."
+        },
+        "kernelVersion": {
+          "type": "string"
+        },
+        "osImage": {
+          "type": "string"
+        },
+        "containerRuntimeVersion": {
+          "type": "string"
+        },
+        "kubeletVersion": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "operatingSystem": {
+          "type": "string"
+        },
+        "providerId": {
+          "type": "string"
+        },
+        "creationTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "CreationTimestamp in Kubernetes is metav1.Time, here translated\nto google.protobuf.Timestamp."
+        }
+      },
+      "description": "NodeStatusWide holds comprehensive node information."
+    },
+    "apiobjectsResourceList": {
+      "type": "object",
+      "properties": {
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "previous": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Represents a resource list similar to k8s.io/api/core/v1.ResourceList.\nTypically this is a map of resource-name -\u003e quantity-string."
+    },
+    "apiobjectsTaint": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "timeAdded": {
+          "type": "string",
+          "format": "date-time",
+          "description": "This corresponds to the optional TimeAdded in the Taint struct.\nOmit or make optional if it's not needed."
+        }
+      },
+      "description": "Represents a Taint similar to k8s.io/api/core/v1.Taint."
+    },
+    "apiobjectsTranscript": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsEntry"
+          }
+        }
+      }
+    },
+    "apiobjectsVCRef": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "uuid index in the virtual cluster object index"
+        },
+        "kubeconfigChecksum": {
+          "type": "string",
+          "format": "uint64",
+          "title": "so we don't have to reparse the kubeconfig often\nthis uses pkg/utils.FastHash()"
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "title": "the VCRef is a reference to a virtual cluster"
+    },
+    "clusterAddClusterEdgeNodeRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "edgeNodeConfig": {
+          "type": "string",
+          "title": "JSON or YAML configuration for the edge node"
+        }
+      }
+    },
+    "clusterAddClusterEdgeNodeResponse": {
+      "type": "object",
+      "properties": {
+        "edgeNodeId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterAddClusterNodeRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "nodeConfig": {
+          "type": "string",
+          "title": "JSON or YAML configuration for the node"
+        }
+      }
+    },
+    "clusterAddClusterNodeResponse": {
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterClusterUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "updateType": {
+          "type": "string",
+          "title": "e.g. \"node_added\", \"node_removed\", \"network_layer_added\", \"network_layer_removed\""
+        },
+        "updateData": {
+          "type": "string",
+          "title": "JSON or other format for the update data"
+        }
+      }
+    },
+    "clusterClusterUpdateResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterCreateClusterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "config": {
+          "type": "string",
+          "title": "JSON or YAML configuration for the cluster"
+        },
+        "templateOnly": {
+          "type": "boolean",
+          "title": "if true, only create the cluster template, don't actually create the cluster"
+        },
+        "options": {
+          "$ref": "#/definitions/clusterNewClusterNetworkOptions",
+          "title": "optional network options"
+        }
+      },
+      "title": "Request and response messages for ClusterService"
+    },
+    "clusterCreateClusterResponse": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "clusterConfigObject": {
+          "type": "string",
+          "title": "this is returned if a template was requested - this will generate a 'ClusterConfiguration' object in YAML\nfor use in creating the actual cluster"
+        }
+      }
+    },
+    "clusterCreateNetworkLayerRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "networkConfig": {
+          "type": "string",
+          "title": "JSON or YAML configuration for the network layer"
+        }
+      }
+    },
+    "clusterCreateNetworkLayerResponse": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterDeleteClusterRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        }
+      }
+    },
+    "clusterDeleteClusterResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterDeleteNetworkLayerRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "networkId": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterDeleteNetworkLayerResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterImportClusterRequest": {
+      "type": "object",
+      "properties": {
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "corresponds to kubeconifg clusters.cluster.server field (and if multiple clusters are in the kubeconfig and we want to import all of them)\nfor instance if the cluster is multi-master and has two API servers they would go here. The first host in the slice is assumed to be\nthe preferred host for the cluster with the others being fallbacks"
+        },
+        "caData": {
+          "type": "string",
+          "format": "byte",
+          "title": "corresponds to kubeconfig clusters.cluster.certificate-authority-data field"
+        },
+        "certData": {
+          "type": "string",
+          "format": "byte"
+        },
+        "keyData": {
+          "type": "string",
+          "format": "byte",
+          "title": "corresponds to kubeconfig users.user.client-key-data field"
+        },
+        "bearerToken": {
+          "type": "string",
+          "title": "corresponds to kubeconfig users.user.token field"
+        },
+        "clusterName": {
+          "type": "string",
+          "title": "the name of the cluster - this is the name field in the kubeconfig or an override name which is provided by the user"
+        },
+        "insecureSkipTlsVerify": {
+          "type": "boolean",
+          "title": "corresponds to kubeconfig clusters.cluster.insecure-skip-tls-verify field\neither a bearer token or a client key and cert must be provided"
+        },
+        "dontVerifyConnectivity": {
+          "type": "boolean",
+          "title": "if true, myriplane will not attempt to successfully connect to the cluster before importing it"
+        },
+        "overwriteIdentity": {
+          "type": "string",
+          "title": "overwrite the cluster (given the stated uuid or name) configuration with the provided configuration\nthe identity of the cluster to overwrite - this is the uuid or name of the cluster"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "the debug level for the request. If greater than 0 extra info will be printed to the transcript"
+        }
+      }
+    },
+    "clusterImportClusterResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string",
+          "title": "the ID of the imported cluster inside myriplane. This is a way to refer to the cluster in myriplane"
+        },
+        "reqId": {
+          "type": "string",
+          "title": "the deferred request ID for the import - using this someone can query the status of the import"
+        }
+      }
+    },
+    "clusterListClustersRequest": {
+      "type": "object",
+      "properties": {
+        "searchByFqdn": {
+          "type": "string",
+          "title": "unimplemented"
+        },
+        "searchByIp": {
+          "type": "string",
+          "title": "unimplemented"
+        },
+        "searchByName": {
+          "type": "string",
+          "title": "unimplemented"
+        },
+        "wide": {
+          "type": "boolean",
+          "title": "includes node and other information - the response will be much larger"
+        }
+      }
+    },
+    "clusterListClustersResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "clusters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsCluster"
+          }
+        }
+      }
+    },
+    "clusterModifyClusterRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "cluster": {
+          "$ref": "#/definitions/apiobjectsCluster"
+        }
+      }
+    },
+    "clusterModifyClusterResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string",
+          "title": "the ID of the modified cluster inside myriplane. This is a way to refer to the cluster in myriplane"
+        }
+      }
+    },
+    "clusterNewClusterNetworkOptions": {
+      "type": "object",
+      "properties": {
+        "NodeSubnetRange": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterRemoveClusterEdgeNodeRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "edgeNodeId": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterRemoveClusterEdgeNodeResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterRemoveClusterNodeRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "nodeId": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterRemoveClusterNodeResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

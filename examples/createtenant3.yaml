@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: tenants/v1
+kind: Tenant
+metadata:
+    name: testtenant3
+#  uuid: d8f0de4d-b9bb-40a4-9421-563019eddcd2
+spec:
+    # name: testtenant
+    # cluster_version_name: myrivc-v1alpha
+    # clusters:
+    # - name: testapply
+    virtualClusters:
+        - name: vc-b
+          cluster: cluster4
+          reapplyHooks: true
+          pauseBeforeHooks: 6000000
+        - name: vc-b
+          cluster: cluster3
+          reapplyHooks: true
+          pauseBeforeHooks: 6000000
+        - name: vc-b
+          cluster: cluster2
+          reapplyHooks: true
+          pauseBeforeHooks: 6000000
+
+          # clusterVersion: myrivc-v1alpha
+    # - name: vc-sample-2
+    #   cluster: testapply2
+    # - name: this-is-a-test
+    #   cluster:
+    #     pattern: any
+#    uuid: testapply

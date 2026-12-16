@@ -1,0 +1,731 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "pkg/apispec/v1/vc/vc.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VirtualClusterService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/virtualclusters/api": {
+      "post": {
+        "summary": "send a k8s control plane request directly to a virtual cluster",
+        "operationId": "VirtualClusterService_VirtualClusterAPIRequest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterSendAPIRequestResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterSendAPIRequestRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualClusterService"
+        ]
+      }
+    },
+    "/api/v1/virtualclusters/create": {
+      "post": {
+        "operationId": "VirtualClusterService_CreateVirtualCluster",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterCreateVirtualClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterCreateVirtualClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualClusterService"
+        ]
+      }
+    },
+    "/api/v1/virtualclusters/delete": {
+      "post": {
+        "summary": "// delete a specific virtual cluster by ID\nrpc DeleteSingleVirtualCluster(DeleteVirtualClusterRequest) returns (DeleteVirtualClusterResponse) {\n    option (google.api.http) = {\n        delete: \"/api/v1/virtualclusters/{cluster_id}\"\n    };\n}\ndelete one or more virtual clusters by ID and other optional parameters",
+        "operationId": "VirtualClusterService_DeleteVirtualClusters",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteVirtualClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterDeleteVirtualClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualClusterService"
+        ]
+      }
+    },
+    "/api/v1/virtualclusters/stats": {
+      "post": {
+        "operationId": "VirtualClusterService_GetVirtualClusterStats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/clusterGetVirtualClusterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterGetVirtualClusterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualClusterService"
+        ]
+      }
+    },
+    "/api/v1/virtualclusters/updates": {
+      "post": {
+        "operationId": "VirtualClusterService_VirtualClusterUpdates",
+        "responses": {
+          "200": {
+            "description": "A successful response.(streaming responses)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/definitions/clusterVirtualClusterUpdateResponse"
+                },
+                "error": {
+                  "$ref": "#/definitions/rpcStatus"
+                }
+              },
+              "title": "Stream result of clusterVirtualClusterUpdateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": " (streaming inputs)",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/clusterVirtualClusterUpdateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualClusterService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "apiobjectsEntry": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string"
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "debugLevel": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "apiobjectsHookRunStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer",
+          "format": "int64",
+          "title": "the status of the hook, ran, running, not ran - see HookRunStatus"
+        },
+        "ErrorVal": {
+          "type": "string",
+          "title": "well known string value"
+        },
+        "Origination": {
+          "type": "string",
+          "title": "optional value indicating the source of the error"
+        },
+        "OriginalError": {
+          "type": "string",
+          "title": "optional value indicating the original error"
+        },
+        "log": {
+          "$ref": "#/definitions/apiobjectsTranscript",
+          "title": "the log of exec run"
+        }
+      }
+    },
+    "apiobjectsK8sCondition": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "lastTransitionTime": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "apiobjectsPodDetails": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "seen": {
+          "type": "string",
+          "format": "int64",
+          "title": "nanoseconds since epoch of last update"
+        },
+        "nodeName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "title": "\"Ready\" \"NotReady\""
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "apiobjectsTrackedK8sObj": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "internal UUID of the TrackedK8sObj"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "deployment version increments every time the deployment is updated"
+        },
+        "name": {
+          "type": "string",
+          "title": "K8s fields follow\n'name' of object in K8s"
+        },
+        "namespace": {
+          "type": "string",
+          "title": "'namespace' of object in K8s"
+        },
+        "uid": {
+          "type": "string",
+          "title": "'uid' of object in K8s (if known)"
+        },
+        "kind": {
+          "type": "string",
+          "title": "'kind' of object in K8s: deployment, service, etc.\nkind corresponds to K8s GroupVersionKind"
+        },
+        "group": {
+          "type": "string",
+          "title": "group corresponds to K8s GroupVersionKind"
+        },
+        "k8sversion": {
+          "type": "string",
+          "title": "k8sversion corresponds to K8s GroupVersionKind"
+        },
+        "status": {
+          "$ref": "#/definitions/apiobjectsTrackedStatus"
+        },
+        "previousStatus": {
+          "$ref": "#/definitions/apiobjectsTrackedStatus"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "string apiVersion = 5;\nthe holding cluster of this object"
+        },
+        "vcName": {
+          "type": "string",
+          "title": "the holding virtual cluster of this object (or empty if not in a VC)"
+        },
+        "deploymentStatus": {
+          "type": "string",
+          "title": "status is a string representing the deloyment status\nfrom myriplane's perspective\nPENDING, OK, FAILED, DELETING, DELETED, CANCELLED"
+        },
+        "podDetail": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsPodDetails"
+          },
+          "title": "only applies to controller objects that may have created pods"
+        }
+      }
+    },
+    "apiobjectsTrackedStatus": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": "string"
+        },
+        "seen": {
+          "type": "string",
+          "format": "int64",
+          "title": "nanoseconds since epoch of last update"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsK8sCondition"
+          }
+        },
+        "replicas": {
+          "type": "string",
+          "format": "int64",
+          "title": "when status is for replica set"
+        },
+        "readyReplicas": {
+          "type": "string",
+          "format": "int64",
+          "title": "when status is for replica set"
+        }
+      }
+    },
+    "apiobjectsTranscript": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsEntry"
+          }
+        }
+      }
+    },
+    "apiobjectsVC": {
+      "type": "object",
+      "properties": {
+        "apiver": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "format": "int64",
+          "title": "create or imported at this time"
+        },
+        "updated": {
+          "type": "string",
+          "format": "int64"
+        },
+        "kubeconfig": {
+          "type": "string",
+          "format": "byte",
+          "title": "stored as YAML"
+        },
+        "kubeconfigChecksum": {
+          "type": "string",
+          "format": "uint64",
+          "title": "so we don't have to reparse the kubeconfig often\nthis uses pkg/utils.FastHash()"
+        },
+        "lastStatusChange": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "status": {
+          "type": "string"
+        },
+        "inClusterNamespace": {
+          "type": "string",
+          "title": "the namespace of the VC inside the enclosing cluster"
+        },
+        "clusterUuid": {
+          "type": "string"
+        },
+        "clusterVersionName": {
+          "type": "string"
+        },
+        "deployments": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsVCDeployment"
+          },
+          "title": "map of meta deployment Name (not global name) to deployment info"
+        },
+        "hookRuns": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsHookRunStatus"
+          },
+          "title": "INTERNAL ONLY - map of hooks which have ran. Hoow to"
+        },
+        "clusterName": {
+          "type": "string",
+          "title": "the name of the holding cluster. this name is not guaranteed to be unique and could be empty"
+        }
+      }
+    },
+    "apiobjectsVCDeployment": {
+      "type": "object",
+      "properties": {
+        "deployedVersion": {
+          "type": "string",
+          "format": "int64",
+          "title": "version currently running"
+        },
+        "currentVersion": {
+          "type": "string",
+          "format": "int64",
+          "title": "latest known version"
+        },
+        "name": {
+          "type": "string",
+          "title": "the name of the k8s deployment"
+        },
+        "status": {
+          "type": "string",
+          "title": "status"
+        },
+        "lastStateChange": {
+          "type": "string",
+          "format": "uint64",
+          "title": "last state change"
+        },
+        "retries": {
+          "type": "string",
+          "format": "uint64",
+          "title": "retries"
+        },
+        "tracking": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "this is a map for associated TrackedK8SObj objects.\nthe map is the local tracking name (EncodeTrackedObjectName) to\nthe TrackedObject global index name (which can be looked up directly in the db)\nand created with EncodeTrackK8sGlobalIndexName"
+        },
+        "log": {
+          "$ref": "#/definitions/apiobjectsTranscript",
+          "title": "log of deployment activity"
+        }
+      }
+    },
+    "apiobjectsVCId": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "inClusterNamespace": {
+          "type": "string"
+        },
+        "clusterUuid": {
+          "type": "string",
+          "title": "the cluster ID this virtual cluster belongs to"
+        },
+        "clusterName": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterCreateVirtualClusterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "config": {
+          "type": "string",
+          "title": "JSON or YAML configuration for the virtual cluster"
+        }
+      },
+      "title": "Request and response messages for VirtualClusterService"
+    },
+    "clusterCreateVirtualClusterResponse": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterDeleteVirtualClusterRequest": {
+      "type": "object",
+      "properties": {
+        "vc": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiobjectsVCId"
+          },
+          "title": "a list of virtual cluster IDs to delete\nthe caller should remember the order as the response back will have the\ndeferred API requests in the same order as the input VC IDs\nall deletions return deferred API requests, b/c the deletion of a VC\nis a cascading operation that requires the deletion of all of its\ncomponents and may take time to complete"
+        },
+        "force": {
+          "type": "boolean",
+          "title": "delete no matter what"
+        }
+      }
+    },
+    "clusterDeleteVirtualClusterResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/clusterRequestStatusTuple"
+          },
+          "title": "returns a list of tuples of deferred request API UUIDs and their status\nthe order of the list is the same as the order of the input VC IDs"
+        }
+      }
+    },
+    "clusterGetVirtualClusterRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wide": {
+          "type": "boolean",
+          "title": "wide is more output / more detail"
+        }
+      }
+    },
+    "clusterGetVirtualClusterResponse": {
+      "type": "object",
+      "properties": {
+        "vc": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/clusterVCInfo"
+          }
+        }
+      }
+    },
+    "clusterRequestStatusTuple": {
+      "type": "object",
+      "properties": {
+        "reqId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "clusterSendAPIRequestRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "apiRequest": {
+          "type": "string",
+          "title": "Serialized k8s API request"
+        }
+      }
+    },
+    "clusterSendAPIRequestResponse": {
+      "type": "object",
+      "properties": {
+        "apiResponse": {
+          "type": "string",
+          "title": "Serialized k8s API response"
+        }
+      }
+    },
+    "clusterVCInfo": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "vcId": {
+          "type": "string"
+        },
+        "vcName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "metrics": {
+          "type": "string"
+        },
+        "vc": {
+          "$ref": "#/definitions/apiobjectsVC"
+        },
+        "trackedobjs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/apiobjectsTrackedK8sObj"
+          }
+        },
+        "clusterName": {
+          "type": "string",
+          "title": "holding cluster name... this is not guaranteed to be unique and could be empty"
+        }
+      }
+    },
+    "clusterVirtualClusterUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "type": "string"
+        },
+        "updateType": {
+          "type": "string",
+          "title": "e.g. \"node_added\", \"node_removed\", \"network_layer_added\", \"network_layer_removed\""
+        },
+        "updateData": {
+          "type": "string",
+          "title": "JSON or other format for the update data"
+        }
+      }
+    },
+    "clusterVirtualClusterUpdateResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

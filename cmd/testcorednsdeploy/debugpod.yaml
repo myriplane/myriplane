@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+apiVersion: v1
+kind: Pod
+metadata:
+    name: debug-pod
+    namespace: kube-system
+spec:
+    securityContext:
+        seccompProfile: { type: RuntimeDefault }
+    containers:
+        - name: debug
+          image: busybox:1.28
+          command: ["sleep", "3600"]
+          securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+          volumeMounts:
+              - name: serviceaccount
+                mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+    volumes:
+        - name: serviceaccount
+          secret:
+              secretName: coredns-token

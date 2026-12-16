@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+message TrackedK8sObj {
+    string apiver = 1;
+    // internal UUID of the TrackedK8sObj
+    string uuid = 2;
+    int64 created = 3;
+    int64 updated = 4;
+    // deployment version increments every time the deployment is updated
+    int64 version = 5;
+    // K8s fields follow
+    // 'name' of object in K8s
+    string name = 6;
+    // 'namespace' of object in K8s
+    string namespace = 7;
+    // 'uid' of object in K8s (if known)
+    string uid = 8;
+     // 'kind' of object in K8s: deployment, service, etc.
+    // kind corresponds to K8s GroupVersionKind
+    string kind = 9;
+    // group corresponds to K8s GroupVersionKind
+    string group = 10;
+    // k8sversion corresponds to K8s GroupVersionKind
+    string k8sversion = 11;
+    optional TrackedStatus status = 12;
+    optional TrackedStatus previousStatus = 13;
+    //    string apiVersion = 5;
+    // the holding cluster of this object
+    string cluster_uuid = 14;
+    // the holding virtual cluster of this object (or empty if not in a VC)
+    string vc_name = 15;
+    // status is a string representing the deloyment status
+    // from myriplane's perspective
+    // PENDING, OK, FAILED, DELETING, DELETED, CANCELLED
+    string deployment_status = 16;
+    // only applies to controller objects that may have created pods
+    repeated PodDetails pod_detail = 17;
+}
+
+message PodDetails {
+    string name = 1;
+    string phase = 2;
+    // nanoseconds since epoch of last update
+    int64 seen = 3;
+    string node_name = 4;
+    string status = 5; // "Ready" "NotReady"
+    string namespace = 6;
+}
+
+message K8sCondition {
+    string reason = 1;
+    string message = 2;
+    string type = 3;
+    string status = 4;
+    int64 last_transition_time = 5;
+}
+
+message TrackedStatus {
+    string phase = 1;
+    // nanoseconds since epoch of last update
+    int64 seen = 2;
+
+    repeated K8sCondition conditions = 3;
+    // when status is for replica set
+    optional int64 replicas = 4;
+    // when status is for replica set
+    optional int64 ready_replicas = 5;
+}

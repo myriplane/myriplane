@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+FROM golang:1.26.11 AS builder
+
+WORKDIR /app
+COPY . .
+
+# Build static binary for Alpine Linux
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -a -installsuffix cgo -ldflags '-extldflags "-static"' -o myriagent ./cmd/myriagent/agent.go
+
+# Final image
+FROM alpine:3.24.2
+
+RUN apk --no-cache upgrade \
+    && apk --no-cache add ca-certificates \
+    && addgroup -S myriagent \
+    && adduser -S -G myriagent myriagent
+WORKDIR /home/myriagent
+COPY ./LICENSE /usr/share/licenses/myriplane/LICENSE
+COPY ./NOTICE /usr/share/licenses/myriplane/NOTICE
+COPY ./third_party /usr/share/licenses/myriplane/third_party
+COPY --from=builder --chown=myriagent:myriagent /app/myriagent .
+RUN mkdir -p /var/lib/myriagent && chown myriagent:myriagent /var/lib/myriagent
+EXPOSE 8080 50051
+USER myriagent
+CMD ["./myriagent","run"]

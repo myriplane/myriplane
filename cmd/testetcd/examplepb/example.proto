@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package main;
+
+option go_package = "github.com/myriplane/cmd/testetcd/examplepb";
+
+message Example {
+    string host = 1;
+    int32 count = 2;
+}

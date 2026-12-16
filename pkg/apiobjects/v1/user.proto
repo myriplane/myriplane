@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+import "google/protobuf/timestamp.proto";
+
+// Represents a map of string to int64 for nested map support
+message RoleMap {
+  map<string, int64> values = 1;
+}
+
+message User {
+    // the API version
+    string apiver = 1;
+    string uuid = 2;
+    int64 created = 3;
+    // the most recently updated timestamp
+    // would be the most accurate copy (highest number)
+    // these are implemented as a UnixNano()
+    int64 updated = 4;
+    // the identity of the user. Often an email address, but culd be any uniqu string used to identify the person logging in.
+    string identity = 5;
+    // the last good token version - any token LOWER than this version 
+    // is not a valid token. used only if the user is authenticated by myriplane
+    int64 good_token_version = 6;
+    // the last produced token - the next token will be this + 1. Used only if the usefr is authenticated by myriplne.
+    int64 last_token_version = 7;
+    // the roles of this user (non tenant related roles)
+    // This is a Role or UserRole string to the first token version allowed to use this role
+    map<string, int64> roles = 8;
+    // the roles of this user (tenant related roles)
+    // This map is Tenant name to RoleMap
+    // each RoleMap is a map of the roles this user has for that Tenant
+    map<string, RoleMap> tenant_roles = 9;
+    // the hash of the user's password. Only set if the user has a password. This is used when the user is a local
+    // myriplane user, and not using an Auth Provider
+    optional string hash = 10;
+    // the authentication provider used to authenticate the user. 'keycloak' and 'dex' are supported. If blank then
+    // myriplane is the provider (i.e. myriplane user db)
+    string auth_provider = 11;
+    // a token used to authneticate the user to an auth service
+    optional string auth_provider_token = 12;
+
+    // the last time the user logged in
+    int64 last_login = 13;  
+    // the last time the user logged out
+    string from_ip = 14;
+
+    // the last time myriplane accessed this user's token from storage
+    // should provide some indication of last user's action
+    int64 last_token_lookup = 15;
+    // email address of the user
+    string email = 16;
+    // username of the user
+    string username = 17;
+    // the display name of the user
+    string display_name = 18;
+
+    // RBAC role assignments (replaces legacy roles/tenant_roles maps)
+    repeated RoleAssignment role_assignments = 19;
+    // Direct permission grants
+    repeated PermissionGrant permission_grants = 20;
+    // Direct deny permission grants
+    repeated PermissionGrant deny_permission_grants = 21;
+}
+
+message RoleAssignment {
+    string uuid = 1;
+    string role_name = 2;
+    string scope_type = 3;       // "system" or "tenant"
+    string tenant_uuid = 4;
+    google.protobuf.Timestamp granted_at = 5;
+    string granted_by = 6;
+}
+
+message PermissionGrant {
+    string uuid = 1;
+    string permission = 2;
+    bool is_deny = 3;
+    string scope_type = 4;
+    string tenant_uuid = 5;
+    google.protobuf.Timestamp granted_at = 6;
+    string granted_by = 7;
+}
+

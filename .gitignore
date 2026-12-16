@@ -1,0 +1,92 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Environment variable files
+*.env
+
+# Project binaries — root level (built by `make local` / `make <platform>`)
+/myriplane
+/myriagent
+/myrictl
+myriplane-*
+myriagent-*
+myrictl-*
+pluginmain
+
+# Project binaries — cmd/ subdirectory builds
+cmd/gencerts/gencerts
+cmd/gettoken/gettoken
+cmd/keycloaktest/keycloaktest
+cmd/kubeapply/kubeapply
+cmd/leaderelect/leaderelect
+cmd/myriagent/myriagent
+cmd/myrictl/myrictl
+cmd/myriplane/myriplane
+cmd/opasbtest/opasbtest
+cmd/simpledexlogin/simpledexlogin
+cmd/simpleetcd/simpleetcd
+cmd/testcheckforvc/testcheckforvc
+cmd/testcmux/testcmux
+cmd/testcorednsdeploy/testcorednsdeploy
+cmd/testcreatevc/testcreatevc
+cmd/testetcd/testetcd
+cmd/testingestregistry/testingestregistry
+cmd/testk8sclient/testk8sclient
+cmd/testpolicy/testpolicy
+cmd/testregistryserver/testregistryserver
+
+# Dev environment — local runtime data & certificates
+app-etc/
+dex-dev-etc/
+dex-example/
+etcd-dev-etc/
+tmp-assets/
+*.pem
+*.csr
+*.crt
+*.key
+test-config.yaml
+
+# Container images & registry data
+*.tar
+registry-data/
+test_registry-data/
+node_modules/
+
+# Generated / downloaded files
+tree.txt
+
+# External tools & build caches
+/.bin/
+/.external/
+external/protoc-gen-openapi-v3/
+bin/myrictl
+.gomodcache/
+.gocache/
+
+# Plugin binaries
+plugins/exec/*/
+
+# IDE / Editor
+.vscode/
+
+# Misc
+.kube/
+test-results/

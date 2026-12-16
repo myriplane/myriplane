@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: auth/v1
+kind: User
+metadata:
+    identity: "ed@test.com" 
+spec:
+    provider: "myriplane"
+    globalroles:
+      - admin
+    tenants:
+      - name: testtenant4
+        roles:
+          - admin
+          - user

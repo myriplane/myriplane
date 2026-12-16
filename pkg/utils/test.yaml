@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+hello:
+    # some comment
+    world:
+        - name: John
+          info:
+        - name: Name
+          info:
+            data1: 123
+            data2: 789

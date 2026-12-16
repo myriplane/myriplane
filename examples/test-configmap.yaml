@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+    tenantName: testtenant3
+    name: cm-test2
+spec:
+    name: cm-test2
+    clusterSpec:
+        clusters:
+            - name: cluster4
+    vcSpec:
+        virtual_clusters:
+            - name: vc-a
+    deploy:
+        - name: cm-test2
+          k8s: |
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: cm-test2
+              data:
+                test-config.yaml: |-
+                  mode: client
+                  transport:
+                    link:
+                      tls:
+                        client_auth: true
+                ca_cert.pem: |-
+                  -----BEGIN CERTIFICATE-----
+                  MIIG/3uIo=
+                  -----END CERTIFICATE-----
+                  -----BEGIN CERTIFICATE-----
+                  test-cert
+                  -----END CERTIFICATE-----
+                test_cert.pem: |-
+                  -----BEGIN CERTIFICATE-----
+                  MIIGJA==
+                  -----END CERTIFICATE-----
+                test_key.pem: |-
+                  -----BEGIN PRIVATE KEY-----
+                  MIIG3uIo=
+                  -----END PRIVATE KEY-----
+              binaryData:
+                keystore.p12: |-
+                  AAECAwQFBgcICQoLDA0ODw==

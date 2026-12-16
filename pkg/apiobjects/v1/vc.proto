@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+import "tagger/tagger.proto";
+
+import "pkg/apiobjects/v1/hooks.proto";
+import "pkg/apiobjects/v1/transcript.proto";
+//import "pkg/apiobjects/v1/trackedk8sobj.proto";
+import "buf/validate/validate.proto";
+
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+message VC {
+    string apiver = 1;
+    string uuid = 2;
+    string name = 3
+        [
+            (buf.validate.field).string.min_len = 1, 
+            (buf.validate.field).string.max_len = 9,
+            (buf.validate.field).string.pattern = "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([\\-a-z0-9]*[a-z0-9])?)*$"
+        ];
+    // create or imported at this time
+    int64 created = 4;
+    int64 updated = 5;
+    // stored as YAML
+    bytes kubeconfig = 6;
+     // so we don't have to reparse the kubeconfig often
+     // this uses pkg/utils.FastHash()
+    uint64 kubeconfig_checksum = 7;
+    uint64 last_status_change = 8;
+    string status = 9;
+    // the namespace of the VC inside the enclosing cluster
+    string in_cluster_namespace = 10;
+    string cluster_uuid = 11;
+    string cluster_version_name = 12;
+    // map of meta deployment Name (not global name) to deployment info
+    map<string, VCDeployment> deployments = 13;
+    // INTERNAL ONLY - map of hooks which have ran. Hoow to
+    map<string, HookRunStatus> hook_runs = 14;
+    // the name of the holding cluster. this name is not guaranteed to be unique and could be empty
+    string cluster_name = 15;
+    repeated string vc_addons = 16;
+}
+
+message VCId {
+    string name = 1;
+    string inClusterNamespace = 2;
+    // the cluster ID this virtual cluster belongs to
+    string clusterUuid = 3 [
+        (tagger.tags) = "yaml:\"clusterUuid,omitempty\" json:\"clusterUuid,omitempty\""
+    ];
+    string clusterName = 4 [
+        (tagger.tags) = "yaml:\"clusterName,omitempty\" json:\"clusterName,omitempty\""
+    ];
+}
+
+message VCDeployment {
+    // version currently running
+    int64 deployedVersion = 1;
+    // latest known version
+    int64 currentVersion = 2;
+    // the name of the k8s deployment
+    string name = 3;
+    // status
+    string status = 4;
+    // last state change
+    uint64 lastStateChange = 5;
+    // retries
+    uint64 retries = 6;
+    // this is a map for associated TrackedK8SObj objects.
+    // the map is the local tracking name (EncodeTrackedObjectName) to
+    // the TrackedObject global index name (which can be looked up directly in the db)
+    // and created with EncodeTrackK8sGlobalIndexName
+    map<string, string> tracking = 7;
+    // log of deployment activity
+    optional Transcript log = 8;
+
+}
+// message ClusterAddr {
+//     string ver = 1;
+//     repeated string ipv4 = 2;
+//     repeated string ipv6 = 3;
+//     repeated string fqdn = 4;
+// }

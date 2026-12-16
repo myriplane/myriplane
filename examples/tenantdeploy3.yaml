@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Authors of Myriplane
+
+myriApiversion: meta/v1
+kind: MetaDeployment
+metadata:
+    tenantName: testtenant3
+    name: md1-for-tt3
+spec:
+    # deploy on all clusters this tenant can access
+    clusterSpec:
+        clusters:
+            - name: cluster4
+    # # use one virtual cluster per cluster
+    vcSpec:
+        virtual_clusters:
+            #    perCluster: 1
+            - name: vc-testtenant3-4
+    name: md-for-testtesttenant3
+    deploy:
+        - name: md-deploy-1
+          # cluster: testapply
+          # virtualCluster: testapply
+          k8s:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                  name: hello-world-test-wrang1
+              spec:
+                  replicas: 1
+                  selector:
+                      matchLabels:
+                          app: hello-world
+                  template:
+                      metadata:
+                          labels:
+                              app: hello-world
+                      spec:
+                          containers:
+                              - name: hello-world
+                                image: busybox
+                                command: [
+                                        "sh",
+                                        "-c",
+                                        "while true; do \
+                                        echo 'Hello, World!'; \
+                                        if nslookup www.google.com; then \
+                                        echo 'DNS is working'; \
+                                        else \
+                                        echo 'DNS test failed'; \
+                                        fi; \
+                                        sleep 5; \
+                                        done",
+                                    ]

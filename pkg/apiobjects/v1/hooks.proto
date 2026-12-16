@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+import "tagger/tagger.proto";
+import "google/protobuf/timestamp.proto";
+import "pkg/apiobjects/v1/transcript.proto";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+// Hooks are used in a variety of places in Myriplane. They are used to
+// add custom functionality when a specific event or state change happens.
+message Hook {
+    string apiver = 1;
+    // on ID of the hook. This may be a UUID or well known ID
+    string id = 2;
+    // the name of the hook
+    optional string name = 3;
+    // the description of the hook
+    optional string description = 4;
+    // The hook can onlly be one of the following: a K8sAction, a ShellAction or a HelmAction
+    oneof action {
+    K8sAction k8sAction = 5 [
+         (tagger.tags) = "yaml:\"k8s,omitempty\" json:\"k8s,omitempty\""
+    ];
+    ShellAction shellAction = 6 [
+         (tagger.tags) = "yaml:\"shell,omitempty\" json:\"shell,omitempty\""
+    ];
+    HelmAction helmAction = 7 [
+         (tagger.tags) = "yaml:\"helm,omitempty\" json:\"helm,omitempty\""
+    ];
+    ScriptAction scriptAction = 8 [
+         (tagger.tags) = "yaml:\"script,omitempty\" json:\"script,omitempty\""
+    ];
+  }
+
+  int64 created = 10;
+  int64 updated = 11;
+  // The source location of the hook. This may be a file path or line number/file path or it might be empty.
+  // This simply aids in debugging a confguration.
+  optional string sourceLocation = 12;
+  // this if the 'functional type' of the hook. labels are "on_new_vc"
+  // see hookyaml.go for more details
+  string ftype = 13;
+
+  // If set, this hook belongs to a specific VC addon (e.g. "tsn", "observability").
+  optional string vc_addon = 14;
+  optional string cluster_label_required = 15;
+
+  optional HookStats stats = 20;
+}
+
+message HookStats {
+  // the number of times the hook has been executed
+  uint32 runCount = 1;
+  // number of nanoseconds spent executing the hook (total execution time across all runs)
+  uint64 totalExecTime = 2;
+  // average execution time per run
+  uint64 avgExecTime = 3;
+}
+
+message HookRunStatus {
+    // the status of the hook, ran, running, not ran - see HookRunStatus
+    uint32 status = 1;
+    // well known string value
+    string ErrorVal  = 3;
+    // optional value indicating the source of the error
+    string Origination  = 4;
+    // optional value indicating the original error
+    string OriginalError = 5;
+    // the log of exec run
+    optional Transcript log = 10;
+}
+
+
+message HookExecStatus {
+    // uuid of the run
+    string uuid = 1;
+    // the ID of the hook this run was executed for
+    string hookId = 2;
+    // the time the run started
+    google.protobuf.Timestamp startTime = 3;
+    // the time the run ended
+    google.protobuf.Timestamp endTime = 4;
+    // the status of the run (well known string values are "success", "failure", "running")
+    HookRunStatus status = 5;
+    // the error message if the run failed
+    string error = 6;
+    // the output of the run
+    string output = 7;
+}
+
+// well known hook run statuses
+enum HookRunLabel {
+  // the hook run is still running
+  HOOK_RUNNING = 0;
+  // the hook run has finished successfully
+  HOOK_SUCCESS = 1;
+  // the hook run has failed
+  HOOK_FAILURE = 2;
+}
+
+// this is action is used to specify a K8s deployment document to be installed
+// the undo for this is the equivalent of a 'kubectl delete -f ...'
+message K8sAction {
+  // this is a YAML deployment document. it can be multi-part (separated by ---)
+  string yamlDoc = 1 [(tagger.tags) = "yaml:\"doc,omitempty\" json:\"doc,omitempty\""];
+  optional string file = 2;
+}
+
+// will execute a shell command and automatically set KUBECONFIG to the
+// kubeconfig file of the cluster or VC that the hook is running on.
+// Currently unimplemented.
+message ShellAction {
+  // this is a shell command
+  string command = 1;
+  // this should undo anything that field 'command' did
+  string undoCommand = 2;
+}
+
+// Currently unimplemented.
+// this is action is used to specify a Helm chart to be installed
+// the undo for this is the equivalent of a 'helm delete ...'
+message HelmAction {
+  // this is a Helm chart
+  string chart = 1;
+  optional string file = 2;
+}
+
+// Wil run a risor script. Unimplemented.
+message ScriptAction {
+  // this is a shell script
+  string script = 1;
+  // this should undo anything that field 'script' did
+  string undoScript = 2;
+}

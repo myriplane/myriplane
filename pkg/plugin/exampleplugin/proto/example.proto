@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+// Copyright (c) HashiCorp, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+syntax = "proto3";
+package proto;
+option go_package = "github.com/myriplane/pkg/plugin/exampleplugin/proto";
+
+// === Counter service messages ===
+
+message GetRequest {
+    string key = 1;
+}
+
+message GetResponse {
+    int64 value = 1;
+}
+
+message PutRequest {
+    string key = 1;
+    int64 value = 2;
+}
+
+message Empty {}
+
+// === Bidirectional stream messages ===
+
+// HostMessage is sent from host (myriplane) to plugin
+message HostMessage {
+    oneof payload {
+        Ping ping = 1;
+        // Future: config updates, commands, shutdown requests, etc.
+    }
+}
+
+// Ping is a health check from host - plugin must respond with Pong containing same id
+message Ping {
+    string id = 1;  // Random ID that plugin must echo back
+}
+
+// PluginMessage is sent from plugin to host (myriplane)
+message PluginMessage {
+    oneof payload {
+        Pong pong = 1;
+        Ready ready = 2;
+        Notification notification = 3;
+        // Future: metrics, logs, status updates, etc.
+    }
+}
+
+// Pong is the response to a Ping - must contain the same id
+message Pong {
+    string id = 1;  // Must match the Ping id
+}
+
+// Ready is sent by plugin when it's initialized and ready to receive requests
+message Ready {
+    string plugin_name = 1;
+    string version = 2;
+}
+
+// Notification is async data from plugin to host
+message Notification {
+    string key = 1;      // Category/topic of the notification
+    string message = 2;  // Notification content
+}
+
+// Counter is a trivial service to get and set a k/v pair
+service Counter {
+    rpc Get(GetRequest) returns (GetResponse);
+    rpc Put(PutRequest) returns (Empty);
+
+    // Bidirectional stream for health checks and async notifications
+    // Host (client) sends HostMessage (Ping), receives PluginMessage (Pong/Ready/Notification)
+    rpc Stream(stream HostMessage) returns (stream PluginMessage);
+}

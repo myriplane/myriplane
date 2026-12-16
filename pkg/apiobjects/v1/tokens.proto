@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Authors of Myriplane
+
+syntax = "proto3";
+
+package myriplane.v1.apiobjects;
+
+option go_package = "github.com/myriplane/pkg/apiobjects/v1";
+
+// A StoredToken is a token that has been stored in the database which represents
+// a user or root-user session.
+message StoredToken {
+    int64 created = 1;
+    int64 expires = 2;
+    string jwt = 3;
+}
+
+// Several keys can be in use. These keys are used to sign the JWTs that are
+// generated for the user or root-user session.
+// At some point they will expire. When the keys expire all the tokens related to said 
+// key will be invalidated.
+message StoredTokenKey {
+    int64 created = 1;
+    int64 expires = 2;
+    string key = 3;
+}
+
+message Session {
+    int64 created = 1;
+    int64 expires = 2;
+    // the token ID (one of the claims in the JWT used for auth)
+    // at least one token must be provided per session
+    // for the time being we only support session:token as 1:1
+    string token_id = 3;  
+    string session_id = 4; // unique session id
+    string user_id = 5; // uuid of the user
+}
+
